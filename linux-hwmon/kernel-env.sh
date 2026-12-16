@@ -261,7 +261,7 @@ attach_devices() {
         [ -e "$sys" ] || continue
         vid="$(cat "$sys/device/../idVendor" 2>/dev/null || true)"
         pid="$(cat "$sys/device/../idProduct" 2>/dev/null || true)"
-        [ "$vid" = "2e8a" ] && [ "$pid" = "000d" ] || continue
+        [ "$vid" = "1209" ] && [ "$pid" = "7e57" ] || continue
         t="${sys##*/}"
         unit="toufu-hwmon@${t}.service"
         found=1

@@ -8,8 +8,8 @@
 
 #define DESC_STR_MAX 40
 
-#define USBD_VID 0x2E8A
-#define USBD_PID 0x000D
+#define USBD_VID 0x1209
+#define USBD_PID 0x7E57
 
 /* NCM 描述符宏长度 = 8(IAD)+9+5+5+13+6+7+9+9+7+7 = 85 */
 #define USBD_DESC_BASE_LEN (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_CDC_NCM_DESC_LEN)

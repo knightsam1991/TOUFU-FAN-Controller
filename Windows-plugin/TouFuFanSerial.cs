@@ -10,8 +10,8 @@ namespace FanControl.TouFuFanPlugin
 {
     public class TouFuFanSerial : IDisposable
     {
-        public const string VID = "2E8A";
-        public const string Pid = "000D";
+        public const string VID = "1209";
+        public const string Pid = "7E57";
 
         public string SerialNumber { get; private set; }
         public string PortName { get; private set; }
