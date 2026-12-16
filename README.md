@@ -9,9 +9,9 @@ TOUFU-FAN 是一块自研的 **10 路 4-pin 风扇控制器 / HUB**，基于 RP2
 ### 硬件设计特色
 
 - **10 路独立风扇控制**：10 路 25 kHz 硬件 PWM + 10 路 TACH 转速采集，可单独调每一路转速、单独读每一路转速，不共用控制。
-- **SATA 供电，最大 54 W**：板载自恢复保险丝与 TVS 保护，适合多风扇、冷排风扇、水泵等 12 V 负载。
-- **扎实的接口保护**：转速采集接口带限流电阻，12 V 短接不会损坏控制器；PWM 输出经过 OD 门，能抗 12 V 串入，并可外拖多个同信号风扇，符合 Intel 风扇规范。
-- **双温度输入**：板载温度传感器 + 一路外接远程温度传感器接口（1-Wire），可按需选择哪一路作为控制温度源。
+- **SATA 供电，最大 54 W**：只使用 SATA 的 12 V（3.3 V / 5 V 脚未用），USB 口仅传数据不供电；板载 6 A 自恢复保险丝与 SMAJ12CA TVS 保护，适合多风扇、冷排风扇、水泵等 12 V 负载。
+- **扎实的接口保护**：转速采集接口带 1 kΩ 限流与肖特基钳位，12 V 短接不会损坏控制器；PWM 输出经 30 V N-MOS 开漏（OD）驱动，能抗 12 V 串入，并可外拖多个同信号风扇，符合 Intel 风扇规范。
+- **双温度输入**：板载 1-Wire 温度传感器 GX1832D + 一路外接 1-Wire 温度接口（XH-3AW，带 3.3 V 供电），可按需选择哪一路作为控制温度源。
 - **小尺寸可复刻**：单面布板，硬件源文件（Altium 工程）与 3D 外壳模型均在仓库内公开。
 
 ### 功能特色
@@ -37,7 +37,7 @@ TOUFU-FAN 是一块自研的 **10 路 4-pin 风扇控制器 / HUB**，基于 RP2
 
 ## 快速开始
 
-1. **烧录固件**：从 Releases 下载 `TouFuFanController.uf2`（或自行编译后取 `firmware-net/build/TouFuFanController.uf2`）；按住板上的 BOOTSEL 键上电，把 UF2 拖进出现的 `RPI-RP2` 磁盘，烧完自动重启。
+1. **烧录固件**：先接好 SATA 12 V 供电（USB 不供电）；从 Releases 下载 `TouFuFanController.uf2`（或自行编译后取 `firmware-net/build/TouFuFanController.uf2`），按住板上的 BOOTSEL 键上电，把 UF2 拖进出现的 `RPI-RP2` 磁盘，烧完自动重启。
 2. **打开控制页**：首次接入 USB 会弹出一个虚拟 U 盘，双击根目录的 `打开控制页.html`（英文 `Open-Control-Page.html`）即可进入网页看板。没有弹出 U 盘时，把新增的“未识别网络”网卡 IPv4 末位改为 1，访问 `http://192.168.X.1/`；或访问 `http://TFC-XXXX.local/`。
 3. **在网页里配置**：看板顶部显示板载（BRT）与远端（RMT）温度；点任意一路风扇进入详情，选择温度源、控制方式、编辑曲线或固定占空比；右上角齿轮可改设备名、IP、地址卡模式、语言 / 主题、导入导出配置与预设。
 4. **Windows 接入 FanControl**：退出 FanControl，把 Releases 里的 `FanControl.TouFuFanController.dll`（或自行编译后的 `Windows-plugin/bin/Release/FanControl.TouFuFanController.dll`）复制到 FanControl 安装目录的 `Plugins` 文件夹（常见 `C:\Program Files (x86)\FanControl\Plugins\`，需要管理员权限），重启 FanControl 后启用需要的控制卡；首次配对时在 FanControl 配对对话框中选择同名通道的转速传感器。
