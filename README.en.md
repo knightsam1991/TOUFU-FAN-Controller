@@ -42,6 +42,29 @@ Traditional motherboards have few fan headers, often share one control signal ac
 - **Address-card USB drive**: On first connection, a read-only USB drive appears; open the Chinese/English control page from its root, and find complete installers in the `Windows插件` (Windows plugin) and `Linux驱动` (Linux driver) folders. The drive hides itself after the control page is opened (one-shot mode), or can be set to always show or disabled; the same installer bundle can be downloaded anytime from the web panel.
 - **Polished Windows plugin**: Supports multiple devices, automatic detection, and hot-plugging without errors; channels are taken over by FanControl only when their control cards are enabled — disabled channels immediately fall back to the controller's local curve.
 
+## Screenshots
+
+The screenshots below are from the built-in web dashboard, using demo data.
+
+### Web Control Panel
+
+Open it directly in any browser; supports Chinese/English, light/dark themes, and 12 color palettes.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="image/web-overview-light.png" alt="Fan overview (light)" width="440"><br><sub>Fan overview · light (10 channel cards with RPM, duty, control source, and sparklines)</sub></td>
+    <td align="center" width="50%"><img src="image/web-overview-dark.png" alt="Fan overview (dark)" width="440"><br><sub>Fan overview · dark (ROG red/black palette)</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="image/web-channel-detail.png" alt="Channel detail and curve editor" width="440"><br><sub>Channel detail · live RPM / duty / temperature, 7-point curve editor, 60-minute history</sub></td>
+    <td align="center" width="50%"><img src="image/web-channel-detail-dark.png" alt="Channel detail (dark)" width="440"><br><sub>Channel detail · dark theme (with fail-safe and curve)</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="image/web-settings-palette.png" alt="Device settings and palettes" width="440"><br><sub>Device settings · 12 palettes, light/dark theme, Chinese/English</sub></td>
+    <td align="center" width="50%"><img src="image/web-copy-channels.png" alt="Copy settings to other channels" width="440"><br><sub>Copy to other channels · batch-copy curves, temp source, alarm, and startup duty</sub></td>
+  </tr>
+</table>
+
 ## Specifications
 
 | Item | Specification |

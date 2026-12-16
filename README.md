@@ -42,6 +42,29 @@ TOUFU-FAN 是一块自研的 **10 路 4-pin 风扇控制器 / HUB**，基于 RP2
 - **地址卡 U 盘**：首次连接自动弹出一块只读 U 盘，根目录直接打开中英文控制页，盘内 `Windows插件` 与 `Linux驱动` 文件夹附带完整安装包和说明；打开控制页后自动隐藏（单次模式），也可设为永久显示或关闭；之后仍能从网页面板随时下载同一个安装包。
 - **Windows 插件体验完善**：支持多台设备同时接入、自动识别、运行中热插拔不报错；控制卡启用哪几路，哪几路就交给 FanControl 接管，未启用的通道立刻回到控制器本地曲线。
 
+## 界面预览
+
+以下截图来自设备内嵌网页，使用演示数据。
+
+### 网页控制面板
+
+浏览器直接访问即可打开，支持中英文、深浅主题与 12 套配色。
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="image/web-overview-light.png" alt="风扇总览（浅色）" width="440"><br><sub>风扇总览 · 浅色（10 路卡片一览，含转速、占空比、控制来源与迷你曲线）</sub></td>
+    <td align="center" width="50%"><img src="image/web-overview-dark.png" alt="风扇总览（深色）" width="440"><br><sub>风扇总览 · 深色（ROG 红黑配色）</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="image/web-channel-detail.png" alt="通道详情与曲线编辑" width="440"><br><sub>通道详情 · 实时转速 / 占空比 / 温度、7 点曲线编辑、60 分钟历史</sub></td>
+    <td align="center" width="50%"><img src="image/web-channel-detail-dark.png" alt="通道详情（深色）" width="440"><br><sub>通道详情 · 深色主题（含失效兜底与曲线）</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="image/web-settings-palette.png" alt="设备设置与配色" width="440"><br><sub>设备设置 · 12 套配色、深浅主题、中英文切换</sub></td>
+    <td align="center" width="50%"><img src="image/web-copy-channels.png" alt="复制配置到其他通道" width="440"><br><sub>复制配置到其他通道 · 批量复制曲线、温度源、报警与起转占空比</sub></td>
+  </tr>
+</table>
+
 ## 规格速览
 
 | 项目 | 规格 |
