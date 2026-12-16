@@ -13,7 +13,7 @@
 
 ## Quick Start
 
-Prebuilt DLLs are available from Releases, or from the virtual USB drive's `Windows插件` folder.
+Prebuilt DLLs are available from Releases, or from the virtual USB drive's `Windows` folder.
 
 1. Install [FanControl](https://github.com/Rem0o/FanControl.Releases) first.
 2. **Exit FanControl completely** (it locks the DLL while running, so copying would fail).

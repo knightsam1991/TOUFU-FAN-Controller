@@ -15,10 +15,10 @@
 
 Requirements: Linux kernel ≥ 5.15, matching kernel headers, DKMS, `util-linux` (for `ldattach`), and root. `install.sh` detects and installs the distribution-specific dependencies automatically.
 
-**Install from the device's own USB drive** (the virtual drive that appears after connecting the controller; its `Linux驱动` folder contains the same installer files):
+**Install from the device's own USB drive** (the virtual drive that appears after connecting the controller; its `Linux` folder contains the same installer files):
 
 ```bash
-cd /media/$USER/TFC-XXXX/Linux驱动
+cd /media/$USER/TFC-XXXX/Linux
 sudo bash install.sh
 ```
 

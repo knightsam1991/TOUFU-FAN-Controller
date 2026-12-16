@@ -15,10 +15,10 @@
 
 要求：Linux 内核 ≥ 5.15、对应内核 headers、DKMS、`util-linux`（提供 `ldattach`），需要 root。具体发行版依赖由 `install.sh` 自动识别安装。
 
-**从设备自带 U 盘安装**（插上控制器后出现的虚拟盘，盘内 `Linux驱动` 文件夹放的是同一套安装文件）：
+**从设备自带 U 盘安装**（插上控制器后出现的虚拟盘，盘内 `Linux` 文件夹放的是同一套安装文件）：
 
 ```bash
-cd /media/$USER/TFC-XXXX/Linux驱动
+cd /media/$USER/TFC-XXXX/Linux
 sudo bash install.sh
 ```
 

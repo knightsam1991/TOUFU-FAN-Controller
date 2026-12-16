@@ -13,7 +13,7 @@
 
 ## 快速使用
 
-成品 DLL 可从 Releases 下载，或使用设备虚拟 U 盘 `Windows插件` 文件夹内的版本。
+成品 DLL 可从 Releases 下载，或使用设备虚拟 U 盘 `Windows` 文件夹内的版本。
 
 1. 先装好 [FanControl](https://github.com/Rem0o/FanControl.Releases)。
 2. **完全退出 FanControl**（运行时会锁住 DLL，复制会失败）。

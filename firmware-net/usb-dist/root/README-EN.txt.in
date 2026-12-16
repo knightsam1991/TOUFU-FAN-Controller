@@ -15,8 +15,8 @@ TOUFU FAN Controller
   打开控制页.html         control page (Chinese)
   README-EN.txt           this readme
   使用说明.txt            Chinese readme
-  Windows插件\           FanControl plugin (Windows)
-  Linux驱动\             Linux driver (see the readme in that folder)
+  Windows\                FanControl plugin (Windows)
+  Linux\                  Linux driver (see the readme in that folder)
 
 [This disk disappears]
   Default is "once": the disk hides itself after the page is opened.

@@ -15,8 +15,8 @@ TOUFU FAN 控制器
   Open-Control-Page.html 英文控制页入口
   使用说明.txt           本说明
   README-EN.txt          英文说明
-  Windows插件\           FanControl 插件
-  Linux驱动\             Linux 驱动（安装见该文件夹内的使用说明）
+  Windows\               FanControl 插件
+  Linux\                 Linux 驱动（安装见该文件夹内的使用说明）
 
 【这个盘会消失】
   默认是「单次」：打开控制页后本盘自动隐藏。需要再拿安装包时：
@@ -26,4 +26,4 @@ TOUFU FAN 控制器
 【页面打不开】
   先看网口：ip -br link（形如 enx02xxxx 或 wwan0）。
   网口被标成 wwan0，说明 ModemManager 把本设备当成 4G 模块接管了，
-  进「Linux驱动」文件夹执行 sudo bash linux-setup.sh 后拔插一次即可。
+  进「Linux」文件夹执行 sudo bash linux-setup.sh 后拔插一次即可。

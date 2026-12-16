@@ -2,7 +2,7 @@ TOUFU FAN Controller - Linux Readme
 
 [Install]  (kernel 5.15 or newer)
   1. Open a terminal and enter this folder, for example:
-       cd /media/$USER/TFC-XXXX/Linux驱动
+       cd /media/$USER/TFC-XXXX/Linux
   2. Run:
        sudo bash install.sh
      The script installs the dependencies, builds the module and loads it.

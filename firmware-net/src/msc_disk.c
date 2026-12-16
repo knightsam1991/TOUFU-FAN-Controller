@@ -24,11 +24,11 @@
 #define MSC_DATA_LBA             (MSC_ROOT_LBA + MSC_ROOT_SECTORS)
 #define MSC_FIRST_CLUSTER        2u
 
-#define MSC_LAYOUT_VER           8u
+#define MSC_LAYOUT_VER           9u
 
 /* 根目录下的两个文件夹（控制页与说明直接放在根目录） */
-#define MSC_DIR_WIN              0                   /* Windows插件 */
-#define MSC_DIR_LINUX            1                   /* Linux驱动 */
+#define MSC_DIR_WIN              0                   /* Windows */
+#define MSC_DIR_LINUX            1                   /* Linux */
 #define MSC_DIR_COUNT            2u
 
 /* 现场生成的文件：根目录的控制页与说明（中 / 英） */
@@ -482,11 +482,11 @@ static uint32_t render_tpl(uint8_t *dst, uint32_t cap, const uint8_t *tpl,
     return out;
 }
 
-/* 两个文件夹的长名（中文没有合法 8.3 短名，短名在 init 里显式给） */
+/* 两个文件夹的长名（纯 ASCII，短名在 init 里显式给 8.3 大写） */
 static const uint16_t name_dir_win[]   = {
-    'W', 'i', 'n', 'd', 'o', 'w', 's', 0x63D2, 0x4EF6
+    'W', 'i', 'n', 'd', 'o', 'w', 's'
 };
-static const uint16_t name_dir_linux[] = { 'L', 'i', 'n', 'u', 'x', 0x9A71, 0x52A8 };
+static const uint16_t name_dir_linux[] = { 'L', 'i', 'n', 'u', 'x' };
 
 static const uint16_t name_html[] = {
     0x6253, 0x5F00, 0x63A7, 0x5236, 0x9875, 0x002E,

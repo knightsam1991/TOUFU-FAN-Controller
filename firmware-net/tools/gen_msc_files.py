@@ -6,8 +6,8 @@
     python tools/gen_msc_files.py [--out build/msc_files.h]
 
 usb-dist/ 是虚拟盘内容的唯一来源，按文件夹对应盘上的目录：
-    usb-dist/windows/  -> Windows插件
-    usb-dist/linux/    -> Linux驱动
+    usb-dist/windows/  -> Windows
+    usb-dist/linux/    -> Linux
     usb-dist/root/     -> 根目录的现场生成文件模板（*.in，仅作固件数据，不上盘）
 
 产物 msc_files.h：
@@ -44,8 +44,8 @@ PH_RE = re.compile(rb'\{\{([^{}]*)\}\}')
 
 # 虚拟盘上的文件夹：目录号 + 显示名，键是 usb-dist 下的子目录名
 FOLDERS = [
-    ('windows', 0, 'Windows插件'),
-    ('linux', 1, 'Linux驱动'),
+    ('windows', 0, 'Windows'),
+    ('linux', 1, 'Linux'),
 ]
 FOLDER_NAME = {dir_id: label for _sub, dir_id, label in FOLDERS}
 
@@ -210,7 +210,7 @@ def main():
                  'typedef struct {\n'
                  '    const uint16_t *name16;     /* UTF-16 长文件名，不含结束符 */\n'
                  '    uint8_t         name_len;   /* 字符数 */\n'
-                 '    uint8_t         dir;        /* 0 = Windows插件，1 = Linux驱动 */\n'
+                 '    uint8_t         dir;        /* 0 = Windows，1 = Linux */\n'
                  '    const char     *sfn;        /* 指定 8.3 短名，NULL = 自动推导 */\n'
                  '    const uint8_t  *data;\n'
                  '    uint32_t        size;\n'

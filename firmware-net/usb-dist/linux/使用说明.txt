@@ -2,7 +2,7 @@ TOUFU FAN 控制器 —— Linux 使用说明
 
 【安装】（需要内核 5.15 及以上）
   1. 打开终端，进入本文件夹，例如：
-       cd /media/$USER/TFC-XXXX/Linux驱动
+       cd /media/$USER/TFC-XXXX/Linux
   2. 执行：
        sudo bash install.sh
      脚本会自动安装依赖、编译并加载驱动。装完就能用，不用拔插 USB，
