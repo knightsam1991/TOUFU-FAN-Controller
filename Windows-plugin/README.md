@@ -22,6 +22,22 @@
 5. **启用控制卡**后，插件才会接管对应通道；取消勾选会立刻把该路交还给控制器本地曲线。网页看板会同步显示「PC 接管」。
 6. **配对转速传感器**：FanControl 第一次使用某张控制卡时，在配对对话框中选择同名通道的转速传感器（插件会提供默认高亮项，但最终绑定需要在软件里确认；新设备或固件新增通道后需重新配对）。
 
+## 从源码编译
+
+需要 .NET SDK（8.0 及以上；工程目标为 .NET Framework 4.8，首次还原会从 NuGet 下载 `Microsoft.NETFramework.ReferenceAssemblies`，需要联网）。FanControl 插件 SDK 的 `FanControl.Plugins.dll` 已随仓库放在 `Dlls/` 目录，无需另外下载。
+
+在 `Windows-plugin/` 目录执行：
+
+```bash
+dotnet build -c Release
+```
+
+- 产物为 `bin/Release/FanControl.TouFuFanController.dll`（`bin/`、`obj/` 为中间产物，不纳入版本管理）。
+- 在仓库内构建时，编译完成后会自动把 DLL 复制到 `firmware-net/usb-dist/windows/`，下次编译固件会一起打包进虚拟 U 盘。
+- 也可以用 Visual Studio 打开 `FanControl.TouFuFanMulti.csproj`，选 Release 配置生成。
+
+编译完成后，按上面“快速使用”的步骤把 DLL 复制到 FanControl 的 `Plugins` 目录即可（替换已安装的 DLL 前先完全退出 FanControl）。
+
 ## 许可
 
 本目录源码采用 MIT 许可，见根目录 [`LICENSE`](../LICENSE)；`Dlls/FanControl.Plugins.*` 为 FanControl 插件 SDK 第三方文件，见 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。

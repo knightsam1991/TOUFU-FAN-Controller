@@ -90,9 +90,80 @@ target_include_directories(TouFuFanController PRIVATE
 # 根目录的控制页/说明模板放在 usb-dist/root/*.in，运行时只替换 IP 与主机名。
 # 所以只拿到 firmware-net/ 一个文件夹也能编译出带安装包的完整固件。
 # CONFIGURE_DEPENDS 让构建系统在 usb-dist/ 增删文件后自动重跑 configure。
-find_package(Python3 COMPONENTS Interpreter)
+# 需要 Python 3 生成 msc_files.h：脚本只用标准库，不需要 pip 安装任何包。
+find_package(Python3 COMPONENTS Interpreter QUIET)
+
+# 可选：找不到 Python 3 时，配置阶段尝试通过系统包管理器自动安装（默认关闭）
+option(TOUFU_AUTO_INSTALL_PYTHON
+       "找不到 Python 3 时尝试自动安装（Windows 用 winget，macOS 用 Homebrew）" OFF)
+
+if(NOT Python3_Interpreter_FOUND AND TOUFU_AUTO_INSTALL_PYTHON)
+    set(_toufu_py_installed FALSE)
+    if(WIN32)
+        find_program(_toufu_winget winget)
+        if(_toufu_winget)
+            message(STATUS "未找到 Python 3，尝试通过 winget 安装 Python 3.12 …")
+            execute_process(
+                COMMAND ${_toufu_winget} install -e --id Python.Python.3.12
+                        --scope user --accept-source-agreements --accept-package-agreements
+                RESULT_VARIABLE _toufu_install_result
+                TIMEOUT 600)
+            if(_toufu_install_result STREQUAL "0")
+                set(_toufu_py_installed TRUE)
+            else()
+                message(WARNING "winget 安装 Python 失败（结果：${_toufu_install_result}）")
+            endif()
+        else()
+            message(WARNING "未找到 winget，无法自动安装 Python，请按下方提示手动安装")
+        endif()
+    elseif(APPLE)
+        find_program(_toufu_brew brew)
+        if(_toufu_brew)
+            message(STATUS "未找到 Python 3，尝试通过 Homebrew 安装 Python 3 …")
+            execute_process(
+                COMMAND ${_toufu_brew} install python3
+                RESULT_VARIABLE _toufu_install_result
+                TIMEOUT 600)
+            if(_toufu_install_result STREQUAL "0")
+                set(_toufu_py_installed TRUE)
+            else()
+                message(WARNING "Homebrew 安装 Python 失败（结果：${_toufu_install_result}）")
+            endif()
+        else()
+            message(WARNING "未找到 Homebrew，无法自动安装 Python，请按下方提示手动安装")
+        endif()
+    else()
+        message(WARNING "当前系统不支持自动安装 Python，请按下方提示手动安装")
+    endif()
+
+    if(_toufu_py_installed)
+        # 刚安装的 Python 还没进入当前进程的 PATH，直接到默认安装目录找一次
+        if(WIN32)
+            file(GLOB _toufu_py_candidates
+                 "$ENV{LOCALAPPDATA}/Programs/Python/Python3*/python.exe"
+                 "$ENV{ProgramFiles}/Python3*/python.exe")
+            list(SORT _toufu_py_candidates)
+            list(REVERSE _toufu_py_candidates)
+            if(_toufu_py_candidates)
+                list(GET _toufu_py_candidates 0 _toufu_py_exe)
+                set(Python3_EXECUTABLE "${_toufu_py_exe}" CACHE FILEPATH "Python 3 interpreter" FORCE)
+            endif()
+        endif()
+        find_package(Python3 COMPONENTS Interpreter)
+    endif()
+endif()
+
 if(NOT Python3_Interpreter_FOUND)
-    message(FATAL_ERROR "需要 Python 3 生成 msc_files.h")
+    message(FATAL_ERROR
+        "编译固件需要 Python 3（仅用于把 usb-dist/ 打包成 msc_files.h，只用标准库、不需要 pip 装包）。\n"
+        "请先安装 Python 3，再重新运行 CMake 配置：\n"
+        "  Windows       : winget install -e --id Python.Python.3.12\n"
+        "                  （或从 https://www.python.org/downloads/ 安装，勾选 Add python.exe to PATH）\n"
+        "  Debian/Ubuntu : sudo apt install python3\n"
+        "  Fedora/RHEL   : sudo dnf install python3\n"
+        "  Arch          : sudo pacman -S python\n"
+        "  macOS         : brew install python3\n"
+        "也可以在配置时加 -DTOUFU_AUTO_INSTALL_PYTHON=ON，让 CMake 尝试自动安装（Windows / macOS）。")
 endif()
 
 file(GLOB_RECURSE MSC_PACK_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/usb-dist/*)
