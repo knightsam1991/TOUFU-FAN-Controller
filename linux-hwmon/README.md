@@ -1,5 +1,7 @@
 # linux-hwmon — Linux 标准 hwmon 驱动
 
+[简体中文](README.md) | [English](README.en.md)
+
 `linux-hwmon/` 是 TOUFU-FAN 的 Linux 内核模块与配套脚本。它把控制器的 USB CDC 串口桥接成一个标准的 **hwmon** 设备，于是 `sensors`、`fancontrol`、`CoolerControl` 等现成软件可以直接识别温度、风扇转速与 PWM 控制，不需要专门的客户端。
 
 ## 使用场景

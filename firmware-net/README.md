@@ -1,5 +1,7 @@
 # firmware-net — 网络版固件
 
+[简体中文](README.md) | [English](README.en.md)
+
 `firmware-net/` 是 TOUFU-FAN 网络版主板的固件工程，负责 10 路风扇调速与测速、两路温度采集、本地控制曲线、USB 虚拟网卡与内嵌网页、虚拟 U 盘安装包，以及给 Windows / Linux 上位机用的串口协议。
 
 ## 使用

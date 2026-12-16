@@ -1,5 +1,7 @@
 # 第三方组件与许可说明
 
+[简体中文](THIRD_PARTY.md) | [English](THIRD_PARTY.en.md)
+
 本项目按目录分层授权，具体见根 [`README.md`](README.md) 的“许可证”一节与各目录 `LICENSE`。
 下列第三方组件/文件按各自原许可使用，不受本项目许可覆盖：
 

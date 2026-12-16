@@ -2,6 +2,8 @@
 
 # TOUFU-FAN
 
+[简体中文](README.md) | [English](README.en.md)
+
 **10 路 4-pin 风扇控制器 / HUB · 双路 1-Wire 测温 · Windows / Linux / 浏览器三端控制**
 
 [![License](https://img.shields.io/badge/license-MIT%20%7C%20GPL--2.0--only%20%7C%20CERN--OHL--S--2.0-blue.svg)](#许可证)
@@ -115,3 +117,5 @@ TOUFU-FAN 是一块自研的 **10 路 4-pin 风扇控制器 / HUB**，基于 RP2
 TOUFU-FAN is an open-source **10-channel 4-pin fan controller / hub** built around the RP2354A. Each channel has independent 25 kHz PWM control and tachometer feedback. It reads an onboard 1-Wire temperature sensor plus an optional external 1-Wire probe, draws power from SATA 12 V (up to 54 W; USB is data-only), and offers three ways to control it: a **FanControl plugin for Windows**, a **standard Linux hwmon driver**, and an **embedded web dashboard** accessible through a driverless USB virtual NIC. It can also run standalone with onboard temperature curves.
 
 Hardware sources (Altium project, schematic, Gerber, BOM), 3D STEP models, firmware, and host software are included in this repository. Software is licensed under MIT (with the Linux driver under GPL-2.0-only); hardware and 3D models are licensed under CERN-OHL-S-2.0.
+
+完整英文版：[`README.en.md`](README.en.md)

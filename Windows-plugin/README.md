@@ -1,5 +1,7 @@
 # Windows-plugin — FanControl 插件
 
+[简体中文](README.md) | [English](README.en.md)
+
 `Windows-plugin/` 是给 Windows 版 [FanControl](https://github.com/Rem0o/FanControl.Releases) 使用的插件工程，通过 USB CDC 串口与 TOUFU-FAN 通信，把控制器上的 **10 路风扇（转速 + PWM 控制）** 和 **两路温度传感器（板载 BRT / 远端 RMT）** 暴露给 FanControl，让风扇可以跟随 CPU、GPU 等系统温度自动调节。
 
 ## 使用场景
