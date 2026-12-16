@@ -20,7 +20,7 @@
 
 ## 注意
 
-- 结构模型只描述外形与装配关系，电气引脚与功能以硬件工程和固件为准，见 [`../hardware/README.md`](../hardware/README.md) 与 [`../docs/firmware-io-pinout.md`](../docs/firmware-io-pinout.md)。
+- 结构模型只描述外形与装配关系，电气引脚与功能以硬件工程和固件为准，见 [`../hardware/README.md`](../hardware/README.md)。
 - 模型文件较大，已按二进制处理；不要用文本编辑器直接修改。
 
 ## 许可

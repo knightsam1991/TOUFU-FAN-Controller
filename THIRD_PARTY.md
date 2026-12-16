@@ -12,7 +12,6 @@
 | lwIP | 构建时外部依赖（Pico SDK 自带） | BSD-3-Clause | 固件 TCP/IP 协议栈依赖 |
 | FanControl 插件 SDK | `Windows-plugin/Dlls/FanControl.Plugins.dll`、`FanControl.Plugins.xml` | FanControl 自身条款 | 用于编译 FanControl 插件，非本项目版权；FanControl 本体为第三方软件 |
 | 硬件设计文件 | `hardware/`、`3D/` | CERN-OHL-S-2.0 | 本项目原创，按该许可发布 |
-| 开发文档 | `docs/` | CC BY-SA 4.0 | 本项目原创，按该许可发布 |
 
 说明：
 

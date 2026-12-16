@@ -4,7 +4,7 @@
  *
  * 在 CDC 串口上挂一条行规程，把设备的温度、转速、占空比映射成标准 hwmon
  * 属性，sensors / fancontrol / CoolerControl 可直接使用。
- * 串口协议见 docs/serial-protocol.md。
+ * 串口协议定义见固件 firmware-net/src/host_comm.c。
  */
 #include <linux/module.h>
 #include <linux/version.h>
