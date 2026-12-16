@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="2;url=http://{{IP}}">
+<title>TOUFU FAN 控制页</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:14px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC",sans-serif;background:#f4f6f9;color:#121b24}
+@media(prefers-color-scheme:dark){body{background:#11161c;color:#e6e9ee}}
+.c{width:min(430px,86vw);padding:26px 28px;border-radius:14px;background:#fff;box-shadow:0 3px 16px rgba(0,0,0,.07)}
+@media(prefers-color-scheme:dark){.c{background:#1a2028;box-shadow:none;border:1px solid #2b333e}}
+h1{margin:0 0 6px;font-size:16px;font-weight:600}
+p{margin:0 0 16px;font-size:13px;opacity:.7}
+a{display:block;margin:9px 0;padding:11px 14px;border-radius:9px;text-decoration:none;font-size:13px;background:#0b57d0;color:#fff}
+a.b{background:transparent;color:#0b57d0;border:1px solid #c2d2ec}
+@media(prefers-color-scheme:dark){a{background:#4d8ef7;color:#0b1220}a.b{background:transparent;color:#8ab4f8;border-color:#31445f}}
+small{display:block;margin-top:14px;font-size:12px;opacity:.62;line-height:1.6}
+</style>
+<div class="c">
+<h1>TOUFU FAN 控制器</h1>
+<p>2 秒后自动打开控制页</p>
+<a href="http://{{IP}}">按 IP 打开 · http://{{IP}}</a>
+<a class="b" href="http://{{HOST}}.local">按域名打开 · http://{{HOST}}.local</a>
+<small>没自动跳转就点上面的按钮。IP 版最稳，域名版需要 mDNS 解析。<br>跳过去打不开时，按浏览器后退键回到本页换另一个。</small>
+</div>
+</html>

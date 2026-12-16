@@ -1,0 +1,15 @@
+# ---- 构建产物 ----
+build/
+build-*/
+
+# ---- 工作区数据与临时备份 ----
+.workbuddy/
+web-proto-backup-*/
+
+# ---- .NET 构建产物 ----
+bin/
+obj/
+
+# ---- 系统垃圾 ----
+Thumbs.db
+.DS_Store

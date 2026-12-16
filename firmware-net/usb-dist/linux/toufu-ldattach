@@ -1,0 +1,18 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# 把设备挂到 toufu 行规程上：先查模块实际拿到的行规程编号，再交给 ldattach。
+# 用法：toufu-ldattach /dev/ttyACM0
+set -eu
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+num=$(awk '$1 == "toufu" { print $2; exit }' /proc/tty/ldiscs || true)
+if [ -z "$num" ]; then
+    echo "toufu-ldattach: 驱动未加载（行规程 toufu 未注册）" >&2
+    exit 1
+fi
+LDATTACH=""
+for c in ldattach /usr/sbin/ldattach /sbin/ldattach /usr/bin/ldattach; do
+    if command -v "$c" >/dev/null 2>&1; then LDATTACH="$c"; break; fi
+done
+[ -n "$LDATTACH" ] || { echo "toufu-ldattach: 找不到 ldattach，请安装 util-linux（Debian/Ubuntu 还需 util-linux-extra）" >&2; exit 1; }
+exec "$LDATTACH" -d -s 115200 -p 0 -8 -n -1 "$num" "$1"

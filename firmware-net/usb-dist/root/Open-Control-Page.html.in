@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="2;url=http://{{IP}}">
+<title>TOUFU FAN Control Page</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6f9;color:#121b24}
+@media(prefers-color-scheme:dark){body{background:#11161c;color:#e6e9ee}}
+.c{width:min(430px,86vw);padding:26px 28px;border-radius:14px;background:#fff;box-shadow:0 3px 16px rgba(0,0,0,.07)}
+@media(prefers-color-scheme:dark){.c{background:#1a2028;box-shadow:none;border:1px solid #2b333e}}
+h1{margin:0 0 6px;font-size:16px;font-weight:600}
+p{margin:0 0 16px;font-size:13px;opacity:.7}
+a{display:block;margin:9px 0;padding:11px 14px;border-radius:9px;text-decoration:none;font-size:13px;background:#0b57d0;color:#fff}
+a.b{background:transparent;color:#0b57d0;border:1px solid #c2d2ec}
+@media(prefers-color-scheme:dark){a{background:#4d8ef7;color:#0b1220}a.b{background:transparent;color:#8ab4f8;border-color:#31445f}}
+small{display:block;margin-top:14px;font-size:12px;opacity:.62;line-height:1.6}
+</style>
+<div class="c">
+<h1>TOUFU FAN Controller</h1>
+<p>Opening the control page in 2 seconds</p>
+<a href="http://{{IP}}">Open by IP · http://{{IP}}</a>
+<a class="b" href="http://{{HOST}}.local">Open by hostname · http://{{HOST}}.local</a>
+<small>If the page does not open by itself, click one of the buttons above. The IP link works everywhere; the hostname link needs mDNS.<br>If the page does not load, press Back and try the other link.</small>
+</div>
+</html>

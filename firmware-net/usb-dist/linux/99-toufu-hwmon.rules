@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# TouFu Fan Controller（2E8A:000D）的 CDC 串口
+# 1) 不让 ModemManager 把它当成 4G 模块去探测
+# 2) 插入时自动启动 toufu-hwmon@<tty>.service，挂上驱动
+ACTION=="add", SUBSYSTEM=="tty", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="000d", \
+  ATTRS{product}=="TouFuFanController", \
+  ENV{ID_MM_DEVICE_IGNORE}="1", \
+  ENV{ID_MM_CANDIDATE}="0", \
+  ENV{ID_MM_PORT_IGNORE}="1", \
+  TAG+="systemd", ENV{SYSTEMD_WANTS}+="toufu-hwmon@%k.service"

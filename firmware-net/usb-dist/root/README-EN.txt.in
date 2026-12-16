@@ -1,0 +1,30 @@
+TOUFU FAN Controller
+
+[Open the control page]
+  Double-click "Open-Control-Page.html" (English) or
+  "打开控制页.html" (Chinese). The browser opens the page automatically.
+  Works on Windows, macOS and Linux.
+
+  Addresses:
+    IP:      http://{{IP}}
+    Name:    http://{{HOST}}
+    mDNS:    http://{{HOST}}.local (needs avahi or nss-mdns)
+
+[On this disk]
+  Open-Control-Page.html  control page (English)
+  打开控制页.html         control page (Chinese)
+  README-EN.txt           this readme
+  使用说明.txt            Chinese readme
+  Windows插件\           FanControl plugin (Windows)
+  Linux驱动\             Linux driver (see the readme in that folder)
+
+[This disk disappears]
+  Default is "once": the disk hides itself after the page is opened.
+  To get the installer again:
+    - Web UI -> Settings -> USB card -> Always, stays visible after reboot;
+    - or Web UI -> Settings -> Package -> Download (zip with plugin and driver).
+
+[Page does not open]
+  Check the interface first: ip -br link (looks like enx02xxxx or wwan0).
+  If it is wwan0, ModemManager has claimed the device as a 4G modem.
+  Run sudo bash linux-setup.sh in the Linux driver folder, then replug.

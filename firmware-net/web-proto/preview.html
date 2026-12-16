@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 空 icon：不写这一行，浏览器每次打开页面都会额外发一个 /favicon.ico，
+     多占一个 TCP 连接（设备只有 4 个槽，刷新时并发很容易挤爆）。 -->
+<link rel="icon" href="data:,">
+<title>TouFu Fan · 控制面板</title>
+<style>
+:root{
+  --bg:#F4F4F2; --surface:#FFFFFF; --surface2:#ECECE8; --line:#E4E4DF;
+  --ink:#17181B; --ink2:#6E7480; --ink3:#A0A6B0;
+  --brand:#4F46E5; --brand-soft:rgba(79,70,229,.10);
+  --ok:#15803D; --ok-soft:#E7F5EC; --bad:#DC2626; --bad-soft:#FDECEC;
+  --amber:#B45309; --amber-soft:#FFF3E0;
+  --brand-ink:#FFFFFF;            /* 品牌色块上的文字 */
+
+  /* 顶栏永远是深色（两种主题下都一样），所以单独一组变量，
+     不能直接用 --ink —— 深色主题里 --ink 是浅色，顶栏会变成白底 */
+  --top-bg:#17181B; --top-ink:#FFFFFF; --top-sub:#B6BCC6; --top-accent:#A5B4FC;
+  --top-line:rgba(255,255,255,.18); --top-fill:rgba(255,255,255,.08);
+  --top-fill-hover:rgba(255,255,255,.16);
+  /* 连接状态胶囊：深色底，两种主题通用 */
+  --live-on-bg:#243027; --live-on-ink:#7EE2A8;
+  --live-off-bg:#3A2222; --live-off-ink:#F3A3A3;
+
+  --card-hover:#C7CCFB; --card-hover-shadow:0 6px 18px rgba(79,70,229,.12);
+  --shadow:0 1px 3px rgba(0,0,0,.06);
+  --btn-ghost-hover:#E2E3DF; --btn-danger-hover:#FADADA;
+  --sw-knob:#FFFFFF; --mask:rgba(20,22,28,.45);
+  --toast-bg:#17181B; --toast-ink:#FFFFFF;
+
+  /* 曲线 / 风扇 SVG 的颜色。写成变量 + class，切主题时不用重绘就跟着变
+     （CSS 规则优先级高于 SVG 的呈现属性，内联那份只作兜底） */
+  --c-grid:#E4E4DF; --c-grid2:#EFEFEA; --c-axis:#A0A6B0;
+  --c-line:#4F46E5; --c-area:#4F46E5; --c-cur:#15803D; --c-ring:#FFFFFF;
+  --fan-ring:#DCDCEA; --fan-a:#A5B4FC; --fan-b:#C7CCFB;
+  --fan-hub:#4F46E5; --fan-hole:#EDEDFF;
+
+  --radius:16px;
+}
+/* 深色主题：只换变量，不动布局。
+   亮度顺序 bg < surface < surface2，和浅色主题正好相反，
+   这样 --surface 永远是“比背景更前一层”的容器色。 */
+html[data-theme="dark"]{
+  --bg:#0F1012; --surface:#191B1E; --surface2:#24272B; --line:#2C3035;
+  --ink:#E8EAED; --ink2:#9AA0AA; --ink3:#7F8792;
+  --brand:#8C86F7; --brand-soft:rgba(140,134,247,.16);
+  --ok:#57CC86; --ok-soft:rgba(87,204,134,.14);
+  --bad:#F27C74; --bad-soft:rgba(242,124,116,.14);
+  --amber:#DFA35A; --amber-soft:rgba(223,163,90,.14);
+  --brand-ink:#12131A;
+
+  --top-bg:#0A0B0C; --top-ink:#F2F3F5; --top-sub:#8B929D; --top-accent:#9C96F2;
+  --top-line:rgba(255,255,255,.12); --top-fill:rgba(255,255,255,.06);
+  --top-fill-hover:rgba(255,255,255,.13);
+
+  --card-hover:#3C3A6B; --card-hover-shadow:0 6px 20px rgba(0,0,0,.45);
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+  --btn-ghost-hover:#2F3338; --btn-danger-hover:rgba(242,124,116,.24);
+  --sw-knob:#E8EAED; --mask:rgba(0,0,0,.62);
+  --toast-bg:#2A2E33; --toast-ink:#F2F3F5;
+
+  --c-grid:#2C3035; --c-grid2:#23262A; --c-axis:#7F8792;
+  --c-line:#8C86F7; --c-area:#8C86F7; --c-cur:#57CC86; --c-ring:#191B1E;
+  --fan-ring:#33383E; --fan-a:#6E68D8; --fan-b:#4B4796;
+  --fan-hub:#8C86F7; --fan-hole:#1A1C1F;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:MiSans,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);padding:0 0 60px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* 顶栏 */
+.topbar{background:var(--top-bg);color:var(--top-ink);border-bottom:1px solid transparent}
+html[data-theme="dark"] .topbar{border-bottom-color:#23262A}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.brand-t{font-size:19px;font-weight:800;letter-spacing:.02em}
+.brand-t span{color:var(--top-accent)}
+.devinfo{display:flex;gap:22px;font-size:12px;color:var(--top-sub);flex-wrap:wrap}
+.devinfo>span{font-size:11px}
+.devinfo .lb{font-size:11px}
+.devinfo b{color:var(--top-ink);font-weight:600;display:block;font-size:13px}
+.chip-live{display:inline-flex;align-items:center;gap:6px;background:var(--live-on-bg);color:var(--live-on-ink);
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600}
+.chip-live.off{background:var(--live-off-bg);color:var(--live-off-ink)}
+.topright{display:flex;align-items:center;gap:10px}
+.iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--top-line);
+  background:var(--top-fill);color:var(--top-ink);font-size:15px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-family:inherit}
+.iconbtn:hover{background:var(--top-fill-hover)}
+.iconbtn:active{transform:scale(.96)}
+
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;margin:26px 0 16px;flex-wrap:wrap;gap:12px}
+.pagehead h1{font-size:22px;font-weight:800}
+.pagehead .sub{color:var(--ink2);font-size:13px;margin-top:2px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.legend em{font-style:normal}
+
+/* 看板网格 */
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px}
+.fcard{background:var(--surface);border-radius:var(--radius);padding:18px;cursor:pointer;
+  box-shadow:var(--shadow);border:1px solid transparent;transition:.15s;position:relative}
+.fcard:hover{border-color:var(--card-hover);box-shadow:var(--card-hover-shadow);transform:translateY(-2px)}
+.fcard .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.fanwrap{display:flex;flex:0 0 56px;width:56px;height:56px}
+.fan{width:56px;height:56px;flex:0 0 56px}
+.fan .blades{transform-box:fill-box;transform-origin:center;animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fan.stopped .blades{animation-play-state:paused}
+.chno{font-size:13px;color:var(--ink2);font-weight:600;text-align:right}
+.chno b{font-size:17px;color:var(--ink)}
+.nick{font-size:12px;color:var(--ink2);font-weight:600;margin-top:1px;max-width:132px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nick:empty{display:none}
+.metric{display:flex;align-items:baseline;gap:7px;margin:2px 0}
+.metric .lbl{font-size:12px;color:var(--ink3);width:52px;flex:0 0 52px}
+.metric .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.metric .unit{font-size:12px;color:var(--ink2)}
+.metric.duty .val{color:var(--brand)}
+.bar{height:7px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:5px 0 12px 59px}
+.bar>i{display:block;height:100%;background:var(--brand);border-radius:999px;transition:width .3s}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;border-radius:999px;padding:3px 9px;white-space:nowrap;font-weight:600}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.brand{background:var(--brand-soft);color:var(--brand)}
+.chip.mute{background:var(--surface2);color:var(--ink2)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.fcard .arrow{position:absolute;right:16px;bottom:16px;color:var(--ink3);font-size:18px}
+
+/* 详情 */
+.crumb{display:flex;align-items:center;gap:10px;margin:22px 0 16px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.crumb .back{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 12px;cursor:pointer;color:var(--ink);font-size:13px}
+.crumb .back:hover{background:var(--surface2)}
+.crumb h1{font-size:21px;color:var(--ink);font-weight:800}
+.detail{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);gap:18px;align-items:start}
+.card{background:var(--surface);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.card h2{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card h2 .tag{font-size:11px;color:var(--ink3);font-weight:500}
+.live-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px}
+.live-box{background:var(--surface2);border-radius:12px;padding:14px 16px}
+.live-box .k{font-size:12px;color:var(--ink2)}
+.live-box .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.live-box .v small{font-size:13px;color:var(--ink2);font-weight:500}
+.live-box.duty .v{color:var(--brand)}
+section.blk{margin-top:16px}
+label.grp{display:block;color:var(--ink3);font-size:11px;letter-spacing:.06em;margin:0 0 9px;font-weight:700}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;color:var(--ink2);padding:10px 6px;
+  border-radius:9px;font-size:13px;cursor:pointer;font-weight:600;font-family:inherit}
+.seg button.on{background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
+svg.plot{width:100%;height:auto;display:block;touch-action:none;user-select:none;border-radius:10px}
+.currow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.currow .lbl{color:var(--ink2);font-size:13px}
+.currow .num{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.currow .num small{font-size:12px;color:var(--ink2);font-weight:500}
+.hint{font-size:11.5px;color:var(--ink3);margin:7px 1px 0;line-height:1.6}
+.prow{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;background:var(--brand-soft)}
+.pidx{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:var(--brand);
+  color:var(--brand-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.pval{flex:1;font-size:12.5px;color:var(--brand)}
+.pduty{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand)}
+.btnrow{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;border:none;border-radius:11px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.primary:active{opacity:.85}
+.btn.ghost{background:var(--surface2);color:var(--ink)}
+.btn.ghost:hover{background:var(--btn-ghost-hover)}
+.chk-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer;user-select:none}
+.chk-line input{width:16px;height:16px;accent-color:var(--brand);margin:0}
+
+/* 文本输入（通道名称） */
+.txt{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;
+  font-family:inherit;color:var(--ink);background:var(--surface);outline:none}
+.txt:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.txt::placeholder{color:var(--ink3)}
+
+/* 数值滑条行（失效兜底 / 起转占空比） */
+.rowline{display:flex;align-items:center;gap:12px}
+.rowline input[type=range]{flex:1;accent-color:var(--brand);height:22px;cursor:pointer}
+.rowline b{flex:0 0 48px;width:48px;text-align:right;font-size:14px;font-weight:800;
+  font-variant-numeric:tabular-nums}
+
+/* 设置弹窗的条目 */
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 0;border-bottom:1px solid var(--line)}
+.setrow:last-of-type{border-bottom:none}
+.setrow b{font-size:13.5px;font-weight:700}
+.setrow .sd{font-size:11.5px;color:var(--ink3);margin-top:2px;line-height:1.5}
+.btn.sm{flex:0 0 auto;padding:9px 16px;font-size:12.5px;border-radius:10px}
+/* 设置弹窗里的窄分段控件（语言 / 配色） */
+.seg.mini{flex:0 0 auto;padding:3px}
+.seg.mini button{flex:0 0 auto;padding:8px 16px;font-size:12.5px;min-width:66px}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.danger:hover{background:var(--btn-danger-hover)}
+.sw{position:relative;width:46px;height:26px;flex:0 0 46px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:var(--surface2);border-radius:999px;transition:.18s}
+.sw i:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;
+  background:var(--sw-knob);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.18s}
+.sw input:checked+i{background:var(--brand)}
+.sw input:checked+i:before{transform:translateX(20px)}
+
+/* 复制弹窗 */
+.mask{position:fixed;inset:0;background:var(--mask);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.mask.show{display:flex}
+.modal{background:var(--surface);border-radius:18px;width:100%;max-width:520px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{font-size:17px;margin-bottom:4px}
+.modal .d{font-size:12px;color:var(--ink2);margin-bottom:18px}
+.grp-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.grp-row .grp{margin:0}
+.allchk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer;user-select:none}
+.allchk input{width:15px;height:15px;accent-color:var(--brand);cursor:pointer;margin:0}
+.chkgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.chk{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:9px;
+  padding:9px 4px;font-size:13px;cursor:pointer;user-select:none}
+.chk.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700}
+.section-line{border-top:1px solid var(--line);margin:18px 0 14px}
+.copyopts{display:flex;flex-direction:column;gap:9px}
+.copyopts label{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink);cursor:pointer}
+.copyopts input{width:16px;height:16px;accent-color:var(--brand)}
+
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);
+  padding:12px 22px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+/* 曲线上的元素都挂 class：颜色由主题变量决定，切换主题不需要重画 SVG。
+   （SVG 的呈现属性 < 作者样式表，所以下面这些规则会盖掉内联的 stroke/fill） */
+svg.plot .gl{stroke:var(--c-grid)}
+svg.plot .gl2{stroke:var(--c-grid2)}
+svg.plot .ax{fill:var(--c-axis)}
+svg.plot .area{fill:var(--c-area);fill-opacity:.10}
+svg.plot .ln{stroke:var(--c-line)}
+svg.plot .cur{stroke:var(--c-cur)}
+svg.plot .curdot{fill:var(--c-cur);stroke:var(--c-ring)}
+svg.plot .guide{stroke:var(--c-line);stroke-opacity:.45}
+svg.plot .halo{fill:var(--c-line);fill-opacity:.10}
+svg.plot .dot{fill:var(--c-line);stroke:var(--c-ring)}
+svg.plot .dot-sel{fill:var(--c-ring);stroke:var(--c-line)}
+svg.plot .plain{fill:var(--c-line)}
+/* 风扇图形 */
+.fan .ring{stroke:var(--fan-ring)}
+.fan .blade-a{fill:var(--fan-a)}
+.fan .blade-b{fill:var(--fan-b)}
+.fan .hub{fill:var(--fan-hub)}
+.fan .hole{fill:var(--fan-hole)}
+
+@media(max-width:820px){.detail{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div>
+    <div class="brand-t">TOUFU <span>FAN</span><span data-i18n="brand.sub"> · 控制面板</span></div>
+    <div class="devinfo" style="margin-top:4px">
+      <span><b id="devHost">—</b><span class="lb" data-i18n="dev.host">设备域名</span></span>
+      <span><b id="devIp">—</b><span class="lb" data-i18n="dev.ip">设备 IP</span></span>
+      <span><b id="devSn">—</b><span class="lb" data-i18n="dev.sn">序列号</span></span>
+    </div>
+  </div>
+  <div class="topright">
+    <span class="chip-live" id="connChip">● 连接中</span>
+    <button class="iconbtn" id="btnSettings" data-i18n-title="set.title" title="设备设置" aria-label="设置">⚙</button>
+  </div>
+</div></div>
+
+<!-- ============ 看板 ============ -->
+<div class="wrap" id="viewDash">
+  <div class="pagehead">
+    <div><h1 data-i18n="dash.title">风扇看板</h1><div class="sub" id="dashSub">正在读取设备状态…</div></div>
+    <!-- 图例必须与卡片上的徽章一一对应（颜色取自同一组 CSS 变量）：
+         绿=运行中/自动曲线、紫=PC 接管、橙=固定占空比、
+         红=转速丢失或失效兜底、灰=未接风扇/不报警。 -->
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i><em data-i18n="legend.ok">运行中 · 自动曲线</em></span>
+      <span><i style="background:var(--brand)"></i><em data-i18n="legend.pc">PC 接管</em></span>
+      <span><i style="background:var(--amber)"></i><em data-i18n="legend.manual">固定占空比</em></span>
+      <span><i style="background:var(--bad)"></i><em data-i18n="legend.bad">转速丢失 · 失效兜底</em></span>
+      <span><i style="background:var(--ink2)"></i><em data-i18n="legend.absent">未接风扇</em></span>
+    </div>
+  </div>
+  <div class="dash" id="dashGrid"><div class="hint">正在连接设备…</div></div>
+</div>
+
+<!-- ============ 详情 ============ -->
+<div class="wrap" id="viewDetail" style="display:none">
+  <div class="crumb">
+    <button class="back" id="btnBack" data-i18n="detail.back">‹ 返回看板</button>
+    <h1><span id="dNick">通道 1</span><span data-i18n="detail.suffix"> · 详细设置</span></h1>
+    <span id="dOwner"></span>
+  </div>
+  <div class="detail">
+    <!-- 左：实时状态 + 曲线 -->
+    <div>
+      <div class="card">
+        <h2><span data-i18n="detail.live">实时状态</span><span class="tag" id="dSrc"></span></h2>
+        <div class="live-row">
+          <div class="live-box"><div class="k" data-i18n="detail.rpm">当前转速</div><div class="v mono"><span id="dRpm">0</span> <small>RPM</small></div></div>
+          <div class="live-box duty"><div class="k" data-i18n="detail.duty">当前占空比</div><div class="v mono"><span id="dDuty">0</span><small>%</small></div></div>
+        </div>
+        <div class="hint" id="dNote"></div>
+
+        <div class="section-line"></div>
+
+        <h2><span data-i18n="detail.curve">温度 - 占空比曲线</span><span class="tag" id="ptsChip"></span></h2>
+        <div class="currow"><span class="lbl" data-i18n="detail.curtemp">当前温度</span><span class="num mono" id="curTemp">--</span></div>
+        <svg class="plot" viewBox="0 0 560 360" id="plot"></svg>
+        <div class="hint" id="plotHint"></div>
+      </div>
+    </div>
+
+    <!-- 右：配置操作 -->
+    <div>
+      <div class="card" style="position:sticky;top:18px">
+        <h2><span data-i18n="cfg.title">配置操作</span><span class="tag" id="dirtyTag"></span></h2>
+        <div class="hint" style="margin-top:0" data-i18n="cfg.note">修改后点“保存”写入设备。</div>
+
+        <section class="blk">
+          <label class="grp" data-i18n="cfg.name">CHANNEL NAME · 通道名称</label>
+          <input class="txt" id="nameInput" maxlength="20" data-i18n-ph="cfg.name.ph" placeholder="例如：CPU 进风（留空显示通道号）">
+          <div class="hint" data-i18n="cfg.name.hint">这一路在看板上显示的名字，随保存写入设备；最多 20 个汉字。</div>
+        </section>
+
+        <section class="blk">
+          <label class="grp" data-i18n="cfg.mode">CONTROL MODE · 控制方式</label>
+          <div class="seg" id="segCtrl">
+            <button data-v="0" class="on" data-i18n="cfg.mode.auto">自动曲线</button>
+            <button data-v="1" data-i18n="cfg.mode.manual">固定占空比</button>
+          </div>
+          <div class="hint" data-i18n="cfg.mode.hint">自动曲线按温度查曲线，固定占空比恒定输出。</div>
+        </section>
+
+        <section class="blk" id="tempInputSec">
+          <label class="grp" data-i18n="cfg.src">TEMP INPUT · 温度输入</label>
+          <div class="seg" id="segSrc">
+            <button data-v="0" class="on" data-i18n="src.onboard">板载</button>
+            <button data-v="1" data-i18n="src.remote">远端</button>
+          </div>
+          <div class="hint" id="srcHint"></div>
+
+          <label class="grp" style="margin-top:16px" data-i18n="cfg.fs">FAILSAFE · 失效兜底</label>
+          <div class="rowline">
+            <input type="range" id="fsRange" min="0" max="100" step="1">
+            <b class="mono" id="fsVal">45%</b>
+          </div>
+          <div class="hint" data-i18n="cfg.fs.hint">两个探头都失效时按此占空比运行。</div>
+        </section>
+
+        <section class="blk">
+          <label class="grp" id="plistLabel"></label>
+          <div id="plist"></div>
+        </section>
+
+        <section class="blk">
+          <label class="grp" data-i18n="cfg.alarm">ALARM · 转速丢失报警</label>
+          <label class="chk-line"><input type="checkbox" id="alarmChk"><span data-i18n="cfg.alarm.on">开启后转速丢失会在看板上标红</span></label>
+
+          <label class="grp" style="margin-top:16px" data-i18n="cfg.kick">KICKSTART · 起转占空比</label>
+          <div class="rowline">
+            <input type="range" id="kickRange" min="0" max="60" step="1">
+            <b class="mono" id="kickVal">20%</b>
+          </div>
+          <div class="hint" data-i18n="cfg.kick.hint">低于此占空比不判定转速丢失。</div>
+        </section>
+
+        <div class="btnrow">
+          <button class="btn primary" id="btnSave" data-i18n="cfg.save">保存</button>
+          <button class="btn ghost" id="btnCopy" data-i18n="cfg.copy">复制到其他通道</button>
+        </div>
+        <div class="section-line"></div>
+        <div class="hint" id="draftHint" data-i18n="cfg.draft">保存写入设备配置，不直接改输出。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 复制弹窗 -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3 data-i18n="copy.title">复制到其他通道</h3>
+    <div class="d" id="copyDesc"></div>
+    <div class="grp-row">
+      <label class="grp" data-i18n="copy.target">目标通道</label>
+      <label class="allchk"><input type="checkbox" id="chkAll"><span data-i18n="copy.all">全选（除当前通道）</span></label>
+    </div>
+    <div class="chkgrid" id="chkWays"></div>
+    <div class="section-line"></div>
+    <label class="grp" data-i18n="copy.what">复制内容</label>
+    <div class="copyopts">
+      <label><input type="checkbox" id="optCurve" checked><span data-i18n="copy.curve">曲线 7 点 + 失效兜底 + 手动固定值</span></label>
+      <label><input type="checkbox" id="optSrc" checked><span data-i18n="copy.src">温度输入源</span></label>
+      <label><input type="checkbox" id="optAlarm" checked><span data-i18n="copy.alarm">转速丢失报警开关</span></label>
+      <label><input type="checkbox" id="optKick" checked><span data-i18n="copy.kick">起转占空比</span></label>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnCopyCancel" data-i18n="btn.cancel">取消</button>
+      <button class="btn primary" id="btnCopyOk" data-i18n="copy.ok">确认复制</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 设备设置弹窗 -->
+<div class="mask" id="maskSettings">
+  <div class="modal">
+    <h3 data-i18n="set.title">设备设置</h3>
+    <div class="d" data-i18n="set.desc">直接作用于设备，不需要点保存。</div>
+
+    <!-- 语言与配色只作用于本页（存 localStorage），不下发设备 -->
+    <div class="setrow">
+      <div><b data-i18n="set.lang">语言</b></div>
+      <div class="seg mini" id="segLang">
+        <button data-v="zh">中文</button>
+        <button data-v="en">English</button>
+      </div>
+    </div>
+
+    <div class="setrow">
+      <div><b data-i18n="set.theme">配色</b></div>
+      <div class="seg mini" id="segTheme">
+        <button data-v="light" data-i18n="set.theme.light">浅色</button>
+        <button data-v="dark" data-i18n="set.theme.dark">深色</button>
+      </div>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.led">心跳灯</b>
+        <div class="sd" data-i18n="set.led.d">设备上的状态指示灯，关闭后不再闪烁（设置会记在设备里，重启仍有效）</div>
+      </div>
+      <label class="sw"><input type="checkbox" id="ledChk"><i></i></label>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.reboot">重启设备</b>
+        <div class="sd" data-i18n="set.reboot.d">已保存的配置不会丢失，约 2 秒后自动重新连上</div>
+      </div>
+      <button class="btn ghost sm" id="btnReboot" data-i18n="set.reboot.b">重启</button>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.factory">恢复出厂设置</b>
+        <div class="sd" data-i18n="set.factory.d">曲线、温度源、兜底值、起转占空比全部回到默认，不可撤销</div>
+      </div>
+      <button class="btn danger sm" id="btnFactory" data-i18n="set.factory.b">恢复</button>
+    </div>
+
+    <div class="hint" style="margin-top:12px" data-i18n="set.fw">
+      心跳灯与重启依赖固件支持（未实现时点了不会动作）；恢复出厂对现有固件已可用。
+    </div>
+
+    <div class="btnrow">
+      <button class="btn ghost" id="btnSetClose" data-i18n="btn.close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SVGNS='http://www.w3.org/2000/svg';
+
+/* 语言与配色：只影响本页，存 localStorage，不下发设备。
+ * 文案走 t(key)：静态节点标 data-i18n(-ph/-title)，动态文本调 t()。
+ * ⚠ 多语言不要拼 HTML 片段（语序不同），整句模板 + {n} 占位。 */
+const LANG_KEY='toufu.lang', THEME_KEY='toufu.theme';
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+let LANG=lsGet(LANG_KEY,'zh')==='en'?'en':'zh';
+let THEME=lsGet(THEME_KEY,'light')==='dark'?'dark':'light';
+
+const I18N={
+zh:{
+  'brand.sub':' · 控制面板',
+  'dev.host':'设备域名','dev.ip':'设备 IP','dev.sn':'序列号',
+  'conn.ing':'连接中','conn.on':'已连接','conn.off':'连接断开',
+  'conn.wait':'正在连接设备…','dash.reading':'正在读取设备状态…',
+  'dash.title':'风扇看板',
+  'dash.sub':'{n} 路通道 · 点击任意通道进入详细设置',
+  'legend.ok':'运行中 · 自动曲线','legend.pc':'PC 接管','legend.manual':'固定占空比',
+  'legend.bad':'转速丢失 · 失效兜底','legend.absent':'未接风扇',
+
+  'card.ch':'通道','card.rpm':'转速','card.duty':'占空比',
+  'st.running':'运行中','st.lost':'转速丢失','st.noalarm':'不报警','st.absent':'未接风扇',
+  'own.pc':'PC 接管','own.manual':'固定占空比','own.failsafe':'失效兜底','own.curve':'自动曲线',
+  'own.pc.note':'PC 插件在线：输出由插件经 USB 下发；本页只编辑配置，不参与占空比。',
+  'own.manual.note':'固定占空比模式：PC 离线时按 {d}% 运行（保存后生效）。',
+  'own.failsafe.note':'失效兜底：两个探头都丢失，自动按 {d}% 运行。',
+  'own.curve.note':'自动曲线：按{s}探头 {t}°C 查曲线得 {d}%。',
+  'own.curve.wait':'自动曲线：等待温度数据。',
+  'src.onboard':'板载','src.remote':'远端','src.failsafe':'失效兜底',
+
+  'detail.back':'‹ 返回看板','detail.suffix':' · 详细设置',
+  'detail.live':'实时状态','detail.rpm':'当前转速','detail.duty':'当前占空比',
+  'detail.src':'生效温度源：{s}',
+  'detail.curve':'温度 - 占空比曲线','detail.curtemp':'当前温度',
+  'detail.curve.pts':'7 点 · 可拖拽','detail.curve.flat':'水平线 · 上下拖',
+
+  'cfg.title':'配置操作','cfg.note':'修改后点“保存”写入设备。',
+  'cfg.name':'CHANNEL NAME · 通道名称',
+  'cfg.name.ph':'例如：CPU 进风（留空显示通道号）',
+  'cfg.name.hint':'这一路在看板上显示的名字，随保存写入设备；最多 20 个汉字。',
+  'cfg.mode':'CONTROL MODE · 控制方式','cfg.mode.auto':'自动曲线','cfg.mode.manual':'固定占空比',
+  'cfg.mode.hint':'自动曲线按温度查曲线，固定占空比恒定输出。',
+  'cfg.src':'TEMP INPUT · 温度输入','cfg.src.hint':'选择用哪一路温度探头查曲线。',
+  'cfg.src.legacy':'此通道存的是旧版兜底源，已按板载显示；保存后写回设备。',
+  'cfg.fs':'FAILSAFE · 失效兜底','cfg.fs.hint':'两个探头都失效时按此占空比运行。',
+  'cfg.point':'当前点','cfg.point.n':'当前点 {i} / {n}',
+  'cfg.point.hint':'点其它圆点可切换 · 拖动修改',
+  'cfg.manual.val':'当前值 · 拖动上方水平线修改',
+  'cfg.manual.hint':'PC 离线时按此占空比运行。',
+  'cfg.alarm':'ALARM · 转速丢失报警','cfg.alarm.on':'开启后转速丢失会在看板上标红',
+  'cfg.kick':'KICKSTART · 起转占空比','cfg.kick.hint':'低于此占空比不判定转速丢失。',
+  'cfg.save':'保存','cfg.saving':'保存中…','cfg.copy':'复制到其他通道',
+  'cfg.draft':'保存写入设备配置，不直接改输出。',
+  'cfg.dirty':'● 未保存',
+  'cfg.plot.hint':'拖动圆点调整；温度间隔至少 2℃，占空比只能递增。',
+  'cfg.plot.hint.flat':'上下拖动水平线调整固定占空比。',
+
+  'copy.title':'复制到其他通道',
+  'copy.desc':'把风扇 {n} 的配置复制到选中的通道。',
+  'copy.target':'目标通道','copy.all':'全选（除当前通道）','copy.what':'复制内容',
+  'copy.curve':'曲线 7 点 + 失效兜底 + 手动固定值','copy.src':'温度输入源',
+  'copy.alarm':'转速丢失报警开关','copy.kick':'起转占空比','copy.ok':'确认复制',
+
+  'set.title':'设备设置','set.desc':'直接作用于设备，不需要点保存。',
+  'set.lang':'语言','set.theme':'配色','set.theme.light':'浅色','set.theme.dark':'深色',
+  'set.led':'心跳灯','set.led.d':'设备上的状态指示灯，关闭后不再闪烁（设置会记在设备里，重启仍有效）',
+  'set.reboot':'重启设备','set.reboot.d':'已保存的配置不会丢失，约 2 秒后自动重新连上','set.reboot.b':'重启',
+  'set.factory':'恢复出厂设置','set.factory.d':'曲线、温度源、兜底值、起转占空比全部回到默认，不可撤销',
+  'set.factory.b':'恢复',
+  'set.fw':'心跳灯与重启依赖固件支持（未实现时点了不会动作）；恢复出厂对现有固件已可用。',
+
+  'btn.cancel':'取消','btn.close':'关闭',
+
+  't.saved':'已保存到设备','t.savefail':'保存失败',
+  't.flashfail':'写入 Flash 失败，重启后配置可能丢失',
+  't.savefail.e':'保存失败：{e}',
+  't.copy.pick':'请先选择目标通道','t.copy.done':'已复制并保存到 Flash',
+  't.copy.partial':'复制完成，但写入 Flash 失败','t.copy.fail':'复制失败',
+  't.dirty.leave':'有未保存的修改，确定离开？',
+  't.dirty.copy':'当前有未保存的修改，复制不会带上它们。继续？',
+  't.reboot.confirm':'确定重启设备？','t.factory.confirm':'确定恢复出厂设置？所有配置会回到默认值，不可撤销。',
+  't.reboot.ing':'正在重启设备…','t.factory.ing':'正在恢复出厂…',
+  't.led.on':'心跳灯已开启','t.led.off':'心跳灯已关闭',
+  't.timeout':'请求超时','t.try':'可试 {url}',
+},
+en:{
+  'brand.sub':' · Control Panel',
+  'dev.host':'Device','dev.ip':'IP address','dev.sn':'Serial',
+  'conn.ing':'Connecting','conn.on':'Connected','conn.off':'Disconnected',
+  'conn.wait':'Connecting to device…','dash.reading':'Reading device status…',
+  'dash.title':'Fan Dashboard',
+  'dash.sub':'{n} channels · click a card to configure it',
+  'legend.ok':'Running · Auto curve','legend.pc':'PC control','legend.manual':'Fixed duty',
+  'legend.bad':'RPM lost · Failsafe','legend.absent':'No fan',
+
+  'card.ch':'Channel','card.rpm':'Speed','card.duty':'Duty',
+  'st.running':'Running','st.lost':'RPM lost','st.noalarm':'Alarm off','st.absent':'No fan',
+  'own.pc':'PC control','own.manual':'Fixed duty','own.failsafe':'Failsafe','own.curve':'Auto curve',
+  'own.pc.note':'Controlled by the PC plugin over USB. This page only edits configuration.',
+  'own.manual.note':'Fixed duty: runs at {d}% while the PC is offline (after saving).',
+  'own.failsafe.note':'Failsafe: both sensors lost, holding {d}% automatically.',
+  'own.curve.note':'Auto curve: {t}°C on the {s} sensor gives {d}%.',
+  'own.curve.wait':'Auto curve: waiting for temperature.',
+  'src.onboard':'Onboard','src.remote':'Remote','src.failsafe':'Failsafe',
+
+  'detail.back':'‹ Back to dashboard','detail.suffix':' · Settings',
+  'detail.live':'Live status','detail.rpm':'Current speed','detail.duty':'Current duty',
+  'detail.src':'Active sensor: {s}',
+  'detail.curve':'Temperature – Duty curve','detail.curtemp':'Current temperature',
+  'detail.curve.pts':'7 points · draggable','detail.curve.flat':'Horizontal line · drag',
+
+  'cfg.title':'Configuration','cfg.note':'Click Save to write changes to the device.',
+  'cfg.name':'CHANNEL NAME',
+  'cfg.name.ph':'e.g. CPU intake (blank shows the channel number)',
+  'cfg.name.hint':'Shown on the dashboard. Saved to the device. Up to 20 Chinese characters.',
+  'cfg.mode':'CONTROL MODE','cfg.mode.auto':'Auto curve','cfg.mode.manual':'Fixed duty',
+  'cfg.mode.hint':'Auto follows the curve by temperature; fixed holds a constant duty.',
+  'cfg.src':'TEMP INPUT','cfg.src.hint':'Which temperature sensor feeds the curve.',
+  'cfg.src.legacy':'Legacy failsafe source stored on this channel; shown as Onboard and rewritten on save.',
+  'cfg.fs':'FAILSAFE','cfg.fs.hint':'Duty used when both sensors fail.',
+  'cfg.point':'Current point','cfg.point.n':'Point {i} / {n}',
+  'cfg.point.hint':'Click another dot to select · drag to edit',
+  'cfg.manual.val':'Drag the horizontal line above to change',
+  'cfg.manual.hint':'Used while the PC is offline.',
+  'cfg.alarm':'ALARM','cfg.alarm.on':'Flag lost RPM in red on the dashboard',
+  'cfg.kick':'KICKSTART','cfg.kick.hint':'No lost-RPM alarm below this duty.',
+  'cfg.save':'Save','cfg.saving':'Saving…','cfg.copy':'Copy to channels',
+  'cfg.draft':'Writes the configuration to the device; does not change the output directly.',
+  'cfg.dirty':'● Unsaved',
+  'cfg.plot.hint':'Drag the dots; keep at least 2 °C between points; duty cannot decrease.',
+  'cfg.plot.hint.flat':'Drag the horizontal line to set a fixed duty.',
+
+  'copy.title':'Copy to other channels',
+  'copy.desc':"Copy fan {n}'s configuration to the selected channels.",
+  'copy.target':'Target channels','copy.all':'Select all (except current)','copy.what':'What to copy',
+  'copy.curve':'7-point curve + failsafe + fixed duty','copy.src':'Temperature input',
+  'copy.alarm':'Lost-RPM alarm switch','copy.kick':'Kickstart duty','copy.ok':'Copy',
+
+  'set.title':'Device settings','set.desc':'Applied to the device immediately; no Save needed.',
+  'set.lang':'Language','set.theme':'Theme','set.theme.light':'Light','set.theme.dark':'Dark',
+  'set.led':'Heartbeat LED','set.led.d':'Status LED on the device. The setting is stored on the device and survives a reboot.',
+  'set.reboot':'Reboot','set.reboot.d':'Saved settings are kept. Reconnects in about 2 seconds.','set.reboot.b':'Reboot',
+  'set.factory':'Factory reset','set.factory.d':'Curve, sensor, failsafe and kickstart return to defaults. Cannot be undone.',
+  'set.factory.b':'Reset',
+  'set.fw':'Heartbeat LED and reboot need firmware support (no effect until then); factory reset already works.',
+
+  'btn.cancel':'Cancel','btn.close':'Close',
+
+  't.saved':'Saved to device','t.savefail':'Save failed',
+  't.flashfail':'Flash write failed; settings may be lost after a reboot',
+  't.savefail.e':'Save failed: {e}',
+  't.copy.pick':'Select at least one channel first','t.copy.done':'Copied and saved to flash',
+  't.copy.partial':'Copied, but the flash write failed','t.copy.fail':'Copy failed',
+  't.dirty.leave':'You have unsaved changes. Leave anyway?',
+  't.dirty.copy':'Unsaved changes will not be copied. Continue?',
+  't.reboot.confirm':'Reboot the device?','t.factory.confirm':'Factory reset? All settings return to defaults. This cannot be undone.',
+  't.reboot.ing':'Rebooting…','t.factory.ing':'Resetting…',
+  't.led.on':'Heartbeat LED on','t.led.off':'Heartbeat LED off',
+  't.timeout':'Request timed out','t.try':'Try {url}',
+},
+};
+
+function t(key,vars){
+  const tbl=I18N[LANG]||I18N.zh;
+  let out=(tbl[key]!==undefined)?tbl[key]:(I18N.zh[key]!==undefined?I18N.zh[key]:key);
+  if(vars)for(const k in vars)out=out.split('{'+k+'}').join(vars[k]);
+  return out;
+}
+
+/* 扫带标记的静态节点；含子元素的节点不要用 textContent 覆盖。 */
+function applyLangStatic(){
+  document.documentElement.setAttribute('lang',LANG==='en'?'en':'zh-CN');
+  document.title=LANG==='en'?'TouFu Fan · Control Panel':'TouFu Fan · 控制面板';
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=t(e.dataset.i18nPh);});
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>{e.title=t(e.dataset.i18nTitle);});
+}
+function setTheme(v){
+  THEME=(v==='light')?'light':'dark';
+  document.documentElement.setAttribute('data-theme',THEME);
+  lsSet(THEME_KEY,THEME);
+  const seg=$('segTheme');
+  if(seg)seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===THEME));
+}
+function setLang(v){
+  LANG=(v==='en')?'en':'zh';
+  lsSet(LANG_KEY,LANG);
+  applyLangStatic();
+  const seg=$('segLang');
+  if(seg)seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+  refreshTexts();           /* 重画所有动态文案（徽章/提示/曲线标签） */
+}
+/* 语言切换后要重画的东西。页面还没拿到状态时只刷连接胶囊。 */
+function refreshTexts(){
+  const e=$('connChip');
+  if(e){
+    e.textContent='● '+(connOk===null?t('conn.ing'):(connOk?t('conn.on'):t('conn.off')));
+    e.classList.toggle('off',connOk===false);
+  }
+  if(!ST){$('dashSub').textContent=t('dash.reading');$('dashGrid').innerHTML='<div class="hint">'+t('conn.wait')+'</div>';return;}
+  $('dashSub').textContent=t('dash.sub',{n:ST.fans});
+  /* 卡片骨架里的"通道/转速/占空比"是建卡时写死的，换语言要重建一次 */
+  $('dashGrid').innerHTML='';
+  renderDash();
+  if(DRAFT){render();renderLive();}
+  if($('mask').classList.contains('show'))$('copyDesc').textContent=t('copy.desc',{n:cur+1});
+}
+setTheme(THEME);            /* 尽早应用，避免先闪一下浅色 */
+applyLangStatic();
+/* ============ 坐标 ============ */
+const TEMP_MIN=20,TEMP_MAX=100,TGAP=2,NPTS=7,HIT=26;
+const PX0=52,PX1=536,PY0=22,PY1=326;
+const t2x=t=>PX0+(t-TEMP_MIN)*(PX1-PX0)/(TEMP_MAX-TEMP_MIN);
+const x2t=x=>TEMP_MIN+(x-PX0)*(TEMP_MAX-TEMP_MIN)/(PX1-PX0);
+const d2y=d=>PY1-d*(PY1-PY0)/100;
+const y2d=y=>(PY1-y)*100/(PY1-PY0);
+function clampV(v,a,b){return v<a?a:v>b?b:v;}
+
+/* ============ 状态 ============ */
+let ST=null;        /* /api/status 快照 */
+let DRAFT=null;     /* 详情页草稿（编辑中，保存前不写设备） */
+let cur=0,lastSel=2;
+function ch(i){return ST.ch[i];}
+function modeOf(d){return d.ctrl===1?'manual':'curve';}
+function flatValue(d){return d.manual;}
+
+/* ============ 通道名称 ============
+ * 名称是设备配置的一部分：随 /api/save 写进 Flash，由 /api/status 的
+ * ch[].name 回读，换浏览器或清缓存都不会丢。
+ *
+ * localStorage 只在**老固件**（不返回 name）时兜底，免得用户改了名字
+ * 却在升级后突然变回"通道 N"。设备一旦给出 name，就以设备为准。
+ *
+ * 长度限制只在这一层（网页输入）做：最多 20 个字符，汉字一字算一个。
+ * 后端 profile_set_name() 只按 64B 缓冲做被动防溢出，不再承担"规则"。
+ * 用 for...of 按码点遍历，emoji 也算一个字符；HTML maxlength 按 UTF-16
+ * 码元计数，合成输入法中途不截断（见 applyNameInput 的 composing 守卫）。 */
+const NICK_KEY='toufu.chNames', NICK_MAXLEN=20;
+function clampName(s,max){
+  let out='',n=0;
+  for(const c of s){if(n>=max)break;out+=c;n++;}
+  return out;
+}
+let NICKS=(()=>{
+  try{const a=JSON.parse(localStorage.getItem(NICK_KEY)||'[]');return Array.isArray(a)?a:[];}
+  catch(e){return [];}
+})();
+function nickOf(i){const n=NICKS[i];return (typeof n==='string')?n:'';}
+/* 设备返回了 name 就用它；没有（老固件）才退回本地缓存 */
+function devName(i){
+  const c=(ST&&ST.ch)?ST.ch[i]:null;
+  if(c&&typeof c.name==='string'&&c.name)return c.name;
+  return nickOf(i);
+}
+function nameOf(i){return devName(i)||(t('card.ch')+' '+(i+1));}
+/* 只写本地缓存（老固件兜底 / 保存成功后的镜像），不上报设备 */
+function cacheNick(i,v){
+  v=clampName(String(v||'').replace(/[\r\n\t]/g,' ').trim(),NICK_MAXLEN);
+  while(NICKS.length<=i)NICKS.push('');
+  NICKS[i]=v;
+  try{localStorage.setItem(NICK_KEY,JSON.stringify(NICKS));}catch(e){}
+  return v;
+}
+
+/* ============ 通信 ============ */
+/* 8 秒超时。设备是单线程轮询，页面（12 KB gzip）和 status 会轮流占发送窗口，
+   一次 status 在极端情况（同时刷新、主机延迟 ACK）可能要 1~3 秒。
+   原来给 4 秒太紧，超时后又被判成"连接断开"，界面上就一直停在
+   "正在连接设备"。宁可多等，也不要误报。 */
+const API_TIMEOUT=8000;
+async function api(url,body){
+  const opt=body
+    ?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}
+    :{cache:'no-store'};
+  const ctl=new AbortController();
+  const tid=setTimeout(()=>ctl.abort(),API_TIMEOUT);
+  opt.signal=ctl.signal;
+  try{
+    const r=await fetch(url,opt);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(tid);}
+}
+let connOk=null;        /* null=还没连过（显示"连接中"），切换语言时要保住这个状态 */
+function setConn(ok){
+  connOk=ok;
+  const e=$('connChip');
+  e.textContent='● '+(ok?t('conn.on'):t('conn.off'));
+  e.classList.toggle('off',!ok);
+}
+let failStreak=0,lastErr='';
+async function loadStatus(){
+  try{
+    const j=await api('/api/status');
+    failStreak=0;lastErr='';
+    ST=j;setConn(true);
+    if(cur>=j.fans)cur=0;
+    $('devHost').textContent=j.host+'.local';
+    $('devIp').textContent=j.ip;
+    $('devSn').textContent=j.sn;
+    $('dashSub').textContent=t('dash.sub',{n:j.fans});
+    return true;
+  }catch(e){
+    /* 偶发一次失败很常见（连接被并发请求挤掉），连续两次才判断开，
+       免得状态灯一直闪红让人以为设备挂了。
+       错误原因留着往下显示 —— 没有串口，这是唯一的现场线索。 */
+    lastErr=(e&&e.name==='AbortError')?t('t.timeout'):((e&&e.message)||String(e));
+    if(++failStreak>=2)setConn(false);
+    return false;
+  }
+}
+
+/* ============ 语义文案 ============ */
+const OWN_KEY=['own.pc','own.manual','own.failsafe','own.curve'];
+const OWN_CLS=['brand','amber','bad','ok'];
+function ownName(i){return t(OWN_KEY[i]||'own.curve');}
+function srcName(s){return t(['src.onboard','src.remote','src.failsafe'][s]||'src.onboard');}
+function onlineOf(c){
+  if(c.row===3)return{txt:t('st.absent'),cls:'mute'};
+  if(c.row===1)return{txt:t('st.lost'),cls:'bad'};
+  if(c.row===2)return{txt:t('st.noalarm'),cls:'mute'};
+  return{txt:t('st.running'),cls:'ok'};
+}
+function noteOf(c){
+  if(c.own===0)return t('own.pc.note');
+  if(c.own===1)return t('own.manual.note',{d:c.duty});
+  if(c.own===2)return t('own.failsafe.note',{d:c.duty});
+  if(c.t>=0)return t('own.curve.note',{s:srcName(c.asrc),t:(c.t/10).toFixed(1),d:c.duty});
+  return t('own.curve.wait');
+}
+
+/* ============ 风扇图标 ============ */
+function fanDuration(rpm){if(rpm<80)return 0;return clampV(Math.round(2000000/rpm),450,4200);}
+function fanSVG(rpm,stopped){
+  const dur=fanDuration(rpm);
+  const style=(!stopped&&dur)?('animation-duration:'+dur+'ms'):'';
+  const cls='fan'+((stopped||!dur)?' stopped':'');
+  let blades='';
+  for(let i=0;i<5;i++){
+    blades+='<g transform="rotate('+(i*72)+' 50 50)">'+
+      '<path class="'+(i%2?'blade-a':'blade-b')+'" d="M50 50 C 58 44 68 26 62 15 C 57 6 44 9 40 22 C 37 33 42 44 50 50 Z" fill="'+
+      (i%2?'#A5B4FC':'#C7CCFB')+'"/></g>';
+  }
+  return '<svg class="'+cls+'" viewBox="0 0 100 100">'+
+    '<circle class="ring" cx="50" cy="50" r="45" fill="none" stroke="#DCDCEA" stroke-width="2"/>'+
+    '<g class="blades" '+(style?'style="'+style+'"':'')+'>'+blades+'</g>'+
+    '<circle class="hub" cx="50" cy="50" r="10" fill="#4F46E5"/>'+
+    '<circle class="hole" cx="50" cy="50" r="4" fill="#EDEDFF"/></svg>';
+}
+
+/* ============ 看板 ============
+ * 原地更新而不是每次重建 DOM：重建会让风扇 SVG 的 CSS 动画每 2 秒重启一次，
+ * 看起来一卡一卡的。只有转速变化超过一档时才重画风扇。 */
+function cardEl(g,i){
+  let el=g.children[i];
+  if(el)return el;
+  el=document.createElement('div');
+  el.className='fcard';
+  el.innerHTML=
+    '<div class="top"><span class="fanwrap"></span>'+
+      '<div class="chno"><span class="chlb">'+t('card.ch')+'</span> <b>'+(i+1)+'</b><div class="nick"></div></div></div>'+
+    '<div class="metric r"><span class="lbl">'+t('card.rpm')+'</span><span class="val mono"></span><span class="unit">RPM</span></div>'+
+    '<div class="metric duty"><span class="lbl">'+t('card.duty')+'</span><span class="val mono"></span></div>'+
+    '<div class="bar"><i></i></div>'+
+    '<div class="badges"></div><span class="arrow">›</span>';
+  el.onclick=()=>openDetail(i);
+  g.appendChild(el);
+  return el;
+}
+function renderDash(){
+  if(!ST){
+    /* 失败时把原因一起显示出来：没有串口，这是用户唯一能反馈给我的线索。
+       （/t 是固件里的自测端点，能区分"网络层不通"和"数据拿不到"。） */
+    $('dashGrid').innerHTML='<div class="hint">'+t('conn.wait')+
+      (failStreak>=2&&lastErr
+        ? '<br><span style="opacity:.65;font-size:12px">'+lastErr+'　·　'+
+          t('t.try',{url:'<code>http://'+location.hostname+'/t</code>'})+'</span>'
+        : '')+'</div>';
+    return;
+  }
+  const g=$('dashGrid');
+  if(g.children.length&&g.firstElementChild.className!=='fcard')g.innerHTML='';
+  ST.ch.forEach((c,i)=>{
+    const el=cardEl(g,i);
+    const stopped=(c.row===3)||(c.rpm<60);
+    /* 25 RPM 一档：转速轻微抖动不必重启动画 */
+    const fk=(c.row===3?'x':Math.round(c.rpm/25))+'|'+(stopped?1:0);
+    if(el.dataset.fk!==fk){
+      el.querySelector('.fanwrap').innerHTML=fanSVG(c.rpm,stopped);
+      el.dataset.fk=fk;
+    }
+    el.querySelector('.metric.r .val').textContent=c.rpm;
+    el.querySelector('.metric.duty .val').textContent=c.duty+'%';
+    el.querySelector('.bar>i').style.width=c.duty+'%';
+    el.querySelector('.nick').textContent=devName(i);
+    const on=onlineOf(c);
+    el.querySelector('.badges').innerHTML=
+      '<span class="chip '+on.cls+'">'+on.txt+'</span>'+
+      '<span class="chip '+(OWN_CLS[c.own]||'mute')+'">'+ownName(c.own)+'</span>'+
+      (c.t>=0?'<span class="chip mute">'+(c.t/10).toFixed(1)+'°C</span>':'');
+  });
+  while(g.children.length>ST.ch.length)g.removeChild(g.lastElementChild);
+}
+
+/* ============ 详情 ============ */
+function openDetail(i){
+  cur=i;
+  const c=ch(i);
+  DRAFT={ch:i,name:devName(i),ctrl:c.ctrl,
+         /* 失效兜底不再是可选项：旧配置里存着 src=2 的，按"板载"显示，
+          * 用户保存一次就把它改回来（不改设备，只是不显示这个选项）。 */
+         src:(c.src===2?0:c.src),srcFixed:(c.src===2),
+         manual:c.manual,fs:c.fs,al:c.al,
+         /* 起转占空比是新增字段，老固件不会返回，按 20% 兜底 */
+         kick:(typeof c.kick==='number'?c.kick:20),
+         t:c.ct.slice(),d:c.cd.slice(),sel:lastSel,dirty:false};
+  $('nameInput').value=devName(i);
+  $('viewDash').style.display='none';
+  $('viewDetail').style.display='block';
+  window.scrollTo(0,0);
+  render();
+}
+function backDash(){
+  if(DRAFT&&DRAFT.dirty&&!confirm(t('t.dirty.leave')))return;
+  if(DRAFT)lastSel=DRAFT.sel;
+  $('viewDetail').style.display='none';
+  $('viewDash').style.display='block';
+  window.scrollTo(0,0);renderDash();
+}
+
+/* 实时区（每 2s 刷新，不动草稿） */
+function renderLive(){
+  if(!ST)return;
+  const c=ch(cur);
+  if(!c)return;
+  /* 正在编辑名字时以草稿为准，否则每 2 秒的轮询会把用户刚输的字刷回设备旧名 */
+  const dn=(DRAFT&&DRAFT.ch===cur)?DRAFT.name.trim():'';
+  $('dNick').textContent=dn||nameOf(cur);
+  $('dRpm').textContent=c.rpm;
+  $('dDuty').textContent=c.duty;
+  $('dOwner').innerHTML='<span class="chip '+(OWN_CLS[c.own]||'mute')+'">'+ownName(c.own)+'</span>';
+  $('dSrc').textContent=t('detail.src',{s:srcName(c.asrc)});
+  $('dNote').textContent=noteOf(c);
+  $('curTemp').innerHTML=c.t>=0?(c.t/10).toFixed(1)+'<small>°C</small>'
+    :'<span style="color:var(--ink3);font-size:16px">--</span>';
+}
+
+/* ============ 曲线插值 ============ */
+function curveAt(d,t){
+  if(t<=d.t[0])return d.d[0];
+  if(t>=d.t[NPTS-1])return d.d[NPTS-1];
+  for(let i=0;i<NPTS-1;i++){
+    if(t>=d.t[i]&&t<=d.t[i+1]){
+      const a=d.t[i],b=d.t[i+1];
+      return b===a?d.d[i+1]:Math.round(d.d[i]+(d.d[i+1]-d.d[i])*(t-a)/(b-a));
+    }
+  }
+  return d.d[NPTS-1];
+}
+function setTemp(d,idx,t){
+  const lo=idx>0?d.t[idx-1]+TGAP:TEMP_MIN,hi=idx<NPTS-1?d.t[idx+1]-TGAP:TEMP_MAX;
+  if(lo>hi)return;
+  d.t[idx]=clampV(Math.round(t),lo,hi);
+}
+function setDuty(d,idx,v){
+  const lo=idx>0?d.d[idx-1]:0,hi=idx<NPTS-1?d.d[idx+1]:100;
+  d.d[idx]=clampV(Math.round(v),lo,hi);
+}
+
+/* ============ 曲线绘制 ============ */
+function el(tag,a){const e=document.createElementNS(SVGNS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function renderPlot(d){
+  const svg=$('plot');while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const mode=modeOf(d),flat=(mode!=='curve');
+  [[PY0,'100'],[(PY0+PY1)/2,'50'],[PY1,'0']].forEach(([y,lab],i)=>{
+    svg.appendChild(el('line',{class:'gl',x1:PX0,y1:y,x2:PX1,y2:y,stroke:'#E4E4DF','stroke-width':1,'stroke-dasharray':i<2?'3 4':'none'}));
+    const t=el('text',{class:'ax',x:42,y:y+4,'text-anchor':'end','font-size':13,fill:'#A0A6B0'});
+    t.textContent=lab;svg.appendChild(t);
+  });
+  [20,40,60,80,100].forEach(v=>{
+    const x=t2x(v);
+    svg.appendChild(el('line',{class:'gl2',x1:x,y1:PY0,x2:x,y2:PY1,stroke:'#EFEFEA','stroke-width':1}));
+    const lab=el('text',{class:'ax',x:x,y:350,'text-anchor':'middle','font-size':13,fill:'#A0A6B0'});
+    lab.textContent=v;svg.appendChild(lab);
+  });
+
+  const pts=flat?[[PX0,d2y(flatValue(d))],[PX1,d2y(flatValue(d))]]
+                :d.t.map((t,i)=>[t2x(t),d2y(d.d[i])]);
+  svg.appendChild(el('path',{class:'area',d:'M '+pts[0][0]+' '+pts[0][1]+' '+
+    pts.map(p=>'L '+p[0]+' '+p[1]).join(' ')+
+    ' L '+pts[pts.length-1][0]+' '+PY1+' L '+pts[0][0]+' '+PY1+' Z',
+    fill:'#4F46E5','fill-opacity':0.10}));
+  svg.appendChild(el('polyline',{class:'ln',points:pts.map(p=>p.join(',')).join(' '),fill:'none',
+    stroke:'#4F46E5','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'}));
+
+  /* 当前温度竖线：只在曲线模式且温度有效时画 */
+  if(!flat&&ST){
+    const lt=ch(cur).t;
+    if(lt>=0){
+      const tt=lt/10;
+      const cx=t2x(clampV(tt,TEMP_MIN,TEMP_MAX)),cy=d2y(curveAt(d,tt));
+      svg.appendChild(el('line',{class:'cur',x1:cx,y1:PY0,x2:cx,y2:PY1,stroke:'#15803D','stroke-width':1.5,
+        'stroke-dasharray':'5 5','stroke-opacity':0.7}));
+      svg.appendChild(el('circle',{class:'curdot',cx:cx,cy:cy,r:6,fill:'#15803D',stroke:'#fff','stroke-width':2.5}));
+    }
+  }
+
+  const hp=flat?[(PX0+PX1)/2,d2y(flatValue(d))]:pts[d.sel];
+  if(hp){
+    svg.appendChild(el('line',{class:'guide',x1:hp[0],y1:PY0,x2:hp[0],y2:PY1,stroke:'#4F46E5','stroke-width':1,'stroke-dasharray':'4 5'}));
+    svg.appendChild(el('line',{class:'guide',x1:PX0,y1:hp[1],x2:PX1,y2:hp[1],stroke:'#4F46E5','stroke-width':1,'stroke-dasharray':'4 5'}));
+  }
+  if(flat){
+    svg.appendChild(el('circle',{class:'halo',cx:hp[0],cy:hp[1],r:16,fill:'#4F46E5','fill-opacity':0.10}));
+    svg.appendChild(el('circle',{class:'dot',cx:hp[0],cy:hp[1],r:9,fill:'#4F46E5',stroke:'#fff','stroke-width':3}));
+  }else{
+    pts.forEach((p,i)=>{
+      if(i===d.sel){
+        svg.appendChild(el('circle',{class:'halo',cx:p[0],cy:p[1],r:14,fill:'#4F46E5','fill-opacity':0.10}));
+        svg.appendChild(el('circle',{class:'dot',cx:p[0],cy:p[1],r:8,fill:'#4F46E5',stroke:'#fff','stroke-width':3}));
+      }else{
+        svg.appendChild(el('circle',{class:'dot-sel',cx:p[0],cy:p[1],r:7,fill:'#fff',stroke:'#4F46E5','stroke-width':2.5}));
+      }
+    });
+  }
+}
+
+/* ============ 当前点（只读，数值只能拖曲线改） ============ */
+function renderPoint(d){
+  const box=$('plist');box.innerHTML='';
+  if(modeOf(d)==='manual'){
+    $('plistLabel').textContent=t('cfg.mode.manual');
+    $('ptsChip').textContent=t('detail.curve.flat');
+    box.innerHTML='<div class="prow"><div class="pval">'+t('cfg.manual.val')+'</div>'+
+      '<div class="pduty">'+d.manual+'%</div></div>'+
+      '<div class="hint">'+t('cfg.manual.hint')+'</div>';
+  }else{
+    const idx=d.sel;
+    $('plistLabel').textContent=t('cfg.point.n',{i:idx+1,n:NPTS});
+    $('ptsChip').textContent=t('detail.curve.pts');
+    box.innerHTML='<div class="prow"><div class="pidx">'+(idx+1)+'</div>'+
+      '<div class="pval">'+t('cfg.point.hint')+'</div>'+
+      '<div class="pduty">'+d.t[idx]+'°C → '+d.d[idx]+'%</div></div>';
+  }
+}
+
+/* ============ 详情渲染 ============ */
+function markDirty(){
+  if(!DRAFT)return;
+  DRAFT.dirty=true;
+  const el=$('dirtyTag');          /* ⚠ 别叫 t：会遮蔽 i18n 的 t() */
+  el.textContent=t('cfg.dirty');
+  el.style.color='var(--amber)';
+}
+function render(){
+  if(!ST||!DRAFT)return;
+  renderLive();
+  const d=DRAFT,mode=modeOf(d);
+  $('segCtrl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===d.ctrl));
+  $('segSrc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===d.src));
+  $('tempInputSec').style.display=(mode==='manual')?'none':'block';
+  $('srcHint').textContent=d.srcFixed?t('cfg.src.legacy'):t('cfg.src.hint');
+  $('fsRange').value=d.fs;$('fsVal').textContent=d.fs+'%';
+  $('kickRange').value=d.kick;$('kickVal').textContent=d.kick+'%';
+  $('alarmChk').checked=!!d.al;
+  $('dirtyTag').textContent=d.dirty?t('cfg.dirty'):'';
+  $('dirtyTag').style.color=d.dirty?'var(--amber)':'';
+  $('plotHint').textContent=(mode==='curve')?t('cfg.plot.hint'):t('cfg.plot.hint.flat');
+  renderPlot(d);renderPoint(d);
+}
+
+/* ============ 拖拽 ============ */
+let dragging=false;
+function svgPoint(e){
+  const r=$('plot').getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*560,y:(e.clientY-r.top)/r.height*360};
+}
+function pick(d,p){
+  if(modeOf(d)!=='curve')return -1;
+  const pts=d.t.map((t,i)=>[t2x(t),d2y(d.d[i])]);
+  let best=-1,bd=1e9;
+  pts.forEach((pt,i)=>{const dd=Math.hypot(pt[0]-p.x,pt[1]-p.y);if(dd<bd){bd=dd;best=i;}});
+  return bd<=HIT?best:-1;
+}
+const plot=$('plot');
+plot.addEventListener('pointerdown',e=>{
+  if(!DRAFT)return;
+  const p=svgPoint(e);
+  if(modeOf(DRAFT)==='curve'){const h=pick(DRAFT,p);if(h>=0)DRAFT.sel=h;}
+  dragging=true;plot.setPointerCapture(e.pointerId);
+});
+plot.addEventListener('pointermove',e=>{
+  if(!dragging||!DRAFT)return;
+  const d=DRAFT,p=svgPoint(e);
+  if(modeOf(d)==='curve'){
+    setTemp(d,d.sel,x2t(clampV(p.x,PX0,PX1)));
+    setDuty(d,d.sel,y2d(clampV(p.y,PY0,PY1)));
+  }else{
+    d.manual=clampV(Math.round(y2d(clampV(p.y,PY0,PY1))),0,100);
+  }
+  d.dirty=true;
+  render();
+});
+plot.addEventListener('pointerup',()=>dragging=false);
+plot.addEventListener('pointercancel',()=>dragging=false);
+
+/* ============ 控件 ============ */
+$('segCtrl').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!DRAFT)return;
+  DRAFT.ctrl=+b.dataset.v;DRAFT.dirty=true;render();
+});
+$('segSrc').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!DRAFT)return;
+  DRAFT.src=+b.dataset.v;DRAFT.dirty=true;render();
+});
+$('alarmChk').addEventListener('change',()=>{
+  if(!DRAFT)return;DRAFT.al=$('alarmChk').checked?1:0;DRAFT.dirty=true;render();
+});
+$('btnBack').onclick=backDash;
+
+/* 失效兜底值：不进曲线图，独立滑条。
+ * 只在"曲线模式 + 两个探头都丢"时才会被用到，手动模式下整块隐藏。 */
+$('fsRange').addEventListener('input',()=>{
+  if(!DRAFT)return;
+  DRAFT.fs=clampV(+$('fsRange').value,0,100);
+  $('fsVal').textContent=DRAFT.fs+'%';
+  markDirty();
+});
+/* 起转占空比：低于它的输出不参与"转速丢失"判定 */
+$('kickRange').addEventListener('input',()=>{
+  if(!DRAFT)return;
+  DRAFT.kick=clampV(+$('kickRange').value,0,60);
+  $('kickVal').textContent=DRAFT.kick+'%';
+  markDirty();
+});
+/* 通道名称：进草稿，和其它配置一样"保存后生效"。
+ * 输入时只更新详情页标题做预览，看板仍显示设备里的旧名字 —— 否则用户
+ * 会以为已经写进去了。
+ * ⚠ 中文输入法合成期间不能截断 —— 拼音还在输入框里就按长度砍掉，
+ *   会把用户正在打的字吞掉。合成结束（compositionend）再处理。 */
+let nameComposing=false;
+function applyNameInput(){
+  const v=clampName($('nameInput').value.replace(/[\r\n\t]/g,' '),NICK_MAXLEN);
+  if($('nameInput').value!==v)$('nameInput').value=v;
+  if(!DRAFT)return;
+  if(DRAFT.name!==v){DRAFT.name=v;markDirty();}
+  $('dNick').textContent=v.trim()||(t('card.ch')+' '+(cur+1));
+}
+$('nameInput').addEventListener('compositionstart',()=>{nameComposing=true;});
+$('nameInput').addEventListener('compositionend',()=>{nameComposing=false;applyNameInput();});
+$('nameInput').addEventListener('input',()=>{if(!nameComposing)applyNameInput();});
+
+/* ============ 保存 / 复制 ============ */
+/* 设备在 HTTP 回调里只置标志、由主循环写盘，所以点完保存要等 status 的
+   seq 涨上去，才能确认真的写进去了。 */
+async function saveDraft(){
+  if(!DRAFT)return;
+  const d=DRAFT;
+  const btn=$('btnSave');btn.disabled=true;btn.textContent=t('cfg.saving');
+  try{
+    const r=await api('/api/save',{ch:d.ch,name:(d.name||'').trim(),ctrl:d.ctrl,src:d.src,
+      manual:d.manual,fs:d.fs,alarm:d.al,kick:d.kick,t:d.t,d:d.d});
+    if(!r||!r.ok){toast(t('t.savefail'));return;}
+
+    const seq0=(typeof r.seq==='number')?r.seq:0;
+    let ok=false;
+    /* 等落盘：每 250ms 查一次，最多 3 秒。
+       ⚠ 别用 100ms —— 每次 loadStatus 都是一条新 TCP 连接（Connection: close），
+       16 次 × 100ms 会在 1.6 秒内堆出十几个连接，把设备的 4 个槽直接打爆，
+       反而更容易"保存失败"。 */
+    for(let i=0;i<12;i++){
+      await new Promise(s=>setTimeout(s,250));
+      if(!await loadStatus())continue;
+      if(ST.seq>seq0){ok=true;break;}
+      if(ST.sok<0)break;                   /* 设备明确报写盘失败 */
+    }
+    if(!ok){toast(t('t.flashfail'));return;}
+
+    d.dirty=false;
+    cacheNick(d.ch,d.name);      /* 老固件不返回 name 时靠它显示 */
+    toast(t('t.saved'));
+    if(ST){
+      const sel=d.sel,c=ch(d.ch);
+      DRAFT={ch:d.ch,name:devName(d.ch),ctrl:c.ctrl,
+        src:(c.src===2?0:c.src),srcFixed:(c.src===2),
+        manual:c.manual,fs:c.fs,al:c.al,
+        /* kick 是新增字段：固件还没返回时保留刚才设置的值，别让界面跳回去 */
+        kick:(typeof c.kick==='number'?c.kick:d.kick),
+        t:c.ct.slice(),d:c.cd.slice(),sel:sel,dirty:false};
+    }
+    render();
+  }catch(e){toast(t('t.savefail.e',{e:e.message}));}
+  finally{btn.disabled=false;btn.textContent=t('cfg.save');}
+}
+$('btnSave').onclick=saveDraft;
+
+let targets=new Set();
+function otherWays(){return Array.from({length:ST?ST.fans:0},(_,i)=>i).filter(i=>i!==cur);}
+function renderWays(){
+  const g=$('chkWays');g.innerHTML='';
+  if(!ST)return;
+  for(let i=0;i<ST.fans;i++){
+    if(i===cur)continue;
+    const d=document.createElement('div');
+    d.className='chk'+(targets.has(i)?' on':'');d.textContent=(i+1);
+    d.onclick=()=>{targets.has(i)?targets.delete(i):targets.add(i);renderWays();};
+    g.appendChild(d);
+  }
+  const all=otherWays(),n=all.length,cnt=all.filter(i=>targets.has(i)).length;
+  const box=$('chkAll');box.checked=n>0&&cnt===n;box.indeterminate=cnt>0&&cnt<n;
+}
+$('chkAll').addEventListener('change',()=>{
+  if($('chkAll').checked)otherWays().forEach(i=>targets.add(i));
+  else targets.clear();
+  renderWays();
+});
+$('btnCopy').onclick=()=>{
+  if(!DRAFT)return;
+  if(DRAFT.dirty&&!confirm(t('t.dirty.copy')))return;
+  targets=new Set();
+  $('copyDesc').textContent=t('copy.desc',{n:cur+1});
+  renderWays();$('mask').classList.add('show');
+};
+$('btnCopyCancel').onclick=()=>$('mask').classList.remove('show');
+$('btnCopyOk').onclick=async()=>{
+  if(!targets.size){toast(t('t.copy.pick'));return;}
+  /* 位掩码必须和固件的 PROFILE_COPY_* 一一对应：
+     1=曲线+兜底、2=温度源、4=报警、8=起转占空比。
+     固件不认识位 8 时会安静忽略（老固件不会因此报错）。 */
+  let mask=0;
+  if($('optCurve').checked)mask|=1;
+  if($('optSrc').checked)mask|=2;
+  if($('optAlarm').checked)mask|=4;
+  if($('optKick').checked)mask|=8;
+  try{
+    const r=await api('/api/control',{cmd:'copy',src:cur,mask:mask,dst:[...targets]});
+    $('mask').classList.remove('show');
+    toast(r.msg==='copied'?t('t.copy.done'):t('t.copy.partial'));
+    await loadStatus();renderDash();
+  }catch(e){toast(t('t.copy.fail'));}
+};
+
+/* ============ 设备设置 ============ */
+/* 三个动作都直接作用于设备，不走草稿、不需要点保存。
+ * 心跳灯 / 重启是新增命令（cmd:"led" / cmd:"reboot"），固件未实现时
+ * 会安静地返回 ok 但没有动作 —— 所以界面上要写清楚依赖。 */
+$('btnSettings').onclick=()=>{
+  /* 固件没上报 led 字段时按"开"显示（出厂默认是闪的） */
+  $('ledChk').checked=(ST&&typeof ST.led==='number')?!!ST.led:true;
+  /* 把当前语言/配色标到分段按钮上 */
+  $('segLang').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+  $('segTheme').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===THEME));
+  $('maskSettings').classList.add('show');
+};
+$('btnSetClose').onclick=()=>$('maskSettings').classList.remove('show');
+
+/* 语言与配色只改本页，立即生效，弹窗不关 */
+$('segLang').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  setLang(b.dataset.v);
+});
+$('segTheme').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  setTheme(b.dataset.v);
+});
+
+$('ledChk').addEventListener('change',async()=>{
+  const on=$('ledChk').checked?1:0;
+  try{
+    await api('/api/control',{cmd:'led',v:on});
+    toast(on?t('t.led.on'):t('t.led.off'));
+  }catch(e){
+    toast(t('t.savefail.e',{e:e.message}));
+    $('ledChk').checked=!$('ledChk').checked;
+  }
+});
+
+$('btnReboot').onclick=async()=>{
+  if(!confirm(t('t.reboot.confirm')))return;
+  $('maskSettings').classList.remove('show');
+  try{await api('/api/control',{cmd:'reboot'});}catch(e){}
+  toast(t('t.reboot.ing'));
+  ST=null;setConn(false);renderDash();
+  /* 重启后 USB 网卡要重新枚举，等一下再拉一次，别让用户干看着 */
+  setTimeout(()=>{loadStatus().then(ok=>{if(ok)renderDash();});},3000);
+};
+
+$('btnFactory').onclick=async()=>{
+  if(!confirm(t('t.factory.confirm')))return;
+  try{
+    await api('/api/control',{cmd:'reset'});
+    toast(t('t.factory.ing'));
+    $('maskSettings').classList.remove('show');
+    await loadStatus();renderDash();
+  }catch(e){toast(t('t.savefail.e',{e:e.message}));}
+};
+
+/* ============ toast ============ */
+let toastT;
+function toast(msg){
+  const el=$('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),1900);
+}
+
+/* ============ 轮询 ============ */
+/* ⚠ 必须串行。原来用 setInterval(tick,2000)：一旦某次 fetch 慢到超过 2 秒
+   （设备同时在发页面、或者 USB 被打断），下一次 tick 照样触发，两三个
+   loadStatus 会并发堆在一起，把设备那 4 个 HTTP 连接槽瞬间占满 ——
+   后来的请求直接被 abort，前端看到的就是"连接断开"，而设备其实好好的。
+   改成"上一次跑完再排下一次"+ 重入保护，连接数永远 <= 1。 */
+let ticking=false;
+async function tick(){
+  if(ticking)return;
+  ticking=true;
+  try{
+    const ok=await loadStatus();
+    /* 失败也要重绘：看板要能把失败原因显示出来（渲染函数自己判 ST 是否为空） */
+    if(!ok){if($('viewDetail').style.display==='none')renderDash();return;}
+    if($('viewDetail').style.display==='none')renderDash();
+    else{                  /* 详情页只刷实时值，不覆盖正在编辑的草稿 */
+      renderLive();
+      if(DRAFT)renderPlot(DRAFT);   /* 让曲线上的"当前温度"竖线跟着动 */
+    }
+  }finally{ticking=false;}
+}
+
+/* ================= DEMO MOCK =================
+ * 仅 preview 使用：拦截 fetch 返回假数据。gen_page.py 只读 firmware.html。
+ * ch[].name 模拟"名称已经写进设备"的情形。 */
+let _demoSeq=3;
+window.fetch=async function(u,o){
+  if(u.indexOf('/api/')<0) return {ok:true,status:200,json:async()=>({})};
+  if(u.indexOf('/api/save')>=0) _demoSeq++;
+  const names=['CPU 进风','CPU 排风','显卡进风','前面板','顶部排风','硬盘位','PCIe 辅助','机箱底部','冷排上','冷排下'];
+  const j={host:'toufu-0A3F',ip:'192.168.100.1',sn:'E6605823A1B2',fans:10,seq:_demoSeq,sok:1,led:1,ch:[]};
+  for(let i=0;i<10;i++)j.ch.push({i:i,name:names[i],
+    rpm:[1240,1180,0,960,1420,780,610,0,1330,1270][i],
+    t:[352,349,355,351,360,348,346,353,358,350][i],duty:[42,40,45,38,55,32,28,45,50,47][i],
+    src:0,asrc:0,ctrl:0,own:(i<2?0:(i===3?1:(i===4?2:3))),row:(i===2||i===7?3:(i===5?1:0)),
+    al:1,tl:0,ls:0,fs:45,manual:60,kick:20,eg:100,per:2000,
+    ct:[20,35,50,65,80,90,100],cd:[30,40,55,70,85,95,100]});
+  return {ok:true,status:200,json:async()=>j};
+};
+
+(async()=>{
+  /* 首次加载：失败就快速重试（300ms 间隔，最多 12 次 ≈ 4 秒），
+     而不是干等 2 秒一轮。刷新时设备可能刚好在关上一个连接、
+     或者页面本体还在收尾，第一次请求被挤掉是很常见的，
+     快速补几次就能立刻出数据，不会让用户盯着"正在连接设备"。 */
+  for(let i=0;i<12;i++){
+    if(await loadStatus()){renderDash();break;}
+    if($('viewDetail').style.display==='none')renderDash();
+    await new Promise(r=>setTimeout(r,300));
+  }
+  const loop=async()=>{await tick();setTimeout(loop,2000);};
+  setTimeout(loop,2000);
+})();
+</script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:99;background:#17181B;color:#F3D08A;font:12px/1.5 system-ui,sans-serif;padding:6px 13px;border-radius:999px;opacity:.92">演示数据 · 未连接真实设备</div>
+</body>
+</html>

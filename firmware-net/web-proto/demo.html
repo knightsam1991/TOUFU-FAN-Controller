@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-accent="intel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* 首帧前应用主题与配色 */
+(function(){
+  var d=document.documentElement,L={intel:1,rog:1,yuki:1,msi:1,aorus:1,nvidia:1,amd:1,tuf:1,razer:1,nzxt:1,logi:1,noctua:1};
+  function g(k,f){try{return localStorage.getItem(k)||f;}catch(e){return f;}}
+  d.setAttribute('data-theme',g('toufu.theme','light')==='dark'?'dark':'light');
+  var p=g('toufu.palette','intel');
+  d.setAttribute('data-accent',L[p]?p:'intel');
+})();
+</script>
+
+<link rel="icon" href="data:,">
+<title>TouFu Fan · 控制面板</title>
+<style>
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+:root{
+  --bg:#F6F5F2; --panel:#FFFFFF; --panel2:#F0EDE8; --panel-hover:#FAF7F2;
+  --ink:#1C1A17; --ink2:#6E6862; --ink3:#A6A099;
+  --line:#E7E3DC; --line2:#F0ECE5;
+  --accent:#E8590C; --accent-ink:#FFFFFF; --accent-soft:rgba(232,89,12,.10);
+  --accent-text:color-mix(in srgb,var(--accent) 68%,var(--ink));
+  --ok:#2F9E44; --pc:#1971C2; --manual:#0C8599; --bad:#E03131; --absent:#A6A099;
+  --top-bg:#1C1A17; --top-ink:#F5F2EC; --top-sub:#A39D94; --top-line:rgba(255,255,255,.12);
+  --top-fill:rgba(255,255,255,.08); --top-fill-hover:rgba(255,255,255,.16);
+  --mask:rgba(22,19,16,.45);
+  --c-grid:#ECE8E1; --c-axis:#A6A099; --c-line:#CE5009; --c-area:#E8590C; --c-cur:#E8590C; --c-ring:#FFFFFF;
+  --c-temp:#8C7F6E;
+  --fan-ring:color-mix(in srgb,var(--accent) 30%,var(--panel2));
+  --fan-a:color-mix(in srgb,var(--accent) 88%,var(--panel));
+  --fan-hub:color-mix(in srgb,var(--accent) 88%,var(--ink));
+  --fan-hole:var(--panel);
+}
+html[data-theme="dark"]{
+  --bg:#131211; --panel:#1C1A18; --panel2:#262320; --panel-hover:#211E1B;
+  --ink:#EDE9E2; --ink2:#9C958C; --ink3:#6E675F;
+  --line:#2C2824; --line2:#242019;
+  --accent:#FF7A1A; --accent-ink:#221304; --accent-soft:rgba(255,122,26,.16);
+  --ok:#51CF66; --pc:#4DABF7; --manual:#3BC9DB; --bad:#FF6B6B; --absent:#6E675F;
+  --top-bg:#0D0C0B; --top-ink:#F0ECE5; --top-sub:#8A837A; --top-line:rgba(255,255,255,.10);
+  --top-fill:rgba(255,255,255,.06); --top-fill-hover:rgba(255,255,255,.13);
+  --mask:rgba(0,0,0,.6);
+  --c-grid:#2A2622; --c-axis:#6E675F; --c-line:#FF9645; --c-area:#FF7A1A; --c-cur:#FF7A1A; --c-ring:#1C1A18;
+  --c-temp:#B3A593;
+  --fan-ring:color-mix(in srgb,var(--accent) 38%,var(--panel2));
+  --fan-a:color-mix(in srgb,var(--accent) 92%,var(--panel));
+  --fan-hub:color-mix(in srgb,var(--accent) 92%,var(--ink));
+  --fan-hole:var(--panel);
+}
+/* ---- 配色方案：12 套，深浅各一版 ---- */
+html[data-accent="intel"]{--bg:#F5F8FB;--panel:#FFFFFF;--panel2:#EAF1F7;--panel-hover:#FAFCFE;--ink:#121B24;--ink2:#5C6D7D;--ink3:#97A6B4;--line:#DEE8F1;--line2:#ECF3F9;--accent:#0068B5;--accent-ink:#FFFFFF;--accent-soft:rgba(0,104,181,.10);--c-area:#0068B5;--c-cur:#0068B5;--c-line:#005A9C;--top-bg:#003A66;--top-ink:#F2F8FD;--top-sub:#A8C2D8;--top-line:rgba(255,255,255,.14);--top-fill:rgba(255,255,255,.08);--top-fill-hover:rgba(255,255,255,.16)}
+html[data-accent="rog"]{--bg:#F6F6F7;--panel:#FFFFFF;--panel2:#ECECEF;--panel-hover:#FAFAFB;--ink:#17171A;--ink2:#67676E;--ink3:#A2A2A9;--line:#E2E2E6;--line2:#EFEFF2;--accent:#D5001C;--accent-ink:#FFFFFF;--accent-soft:rgba(213,0,28,.10);--c-area:#D5001C;--c-cur:#D5001C;--c-line:#B50018;--top-bg:#0B0B0D;--top-ink:#F4F4F6;--top-sub:#929299;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-accent="yuki"]{--bg:#F6FAFD;--panel:#FFFFFF;--panel2:#EAF3F9;--panel-hover:#FBFDFE;--ink:#18242E;--ink2:#607482;--ink3:#9AAAB6;--line:#DFEAF2;--line2:#EDF5FA;--accent:#2F7CA8;--accent-ink:#FFFFFF;--accent-soft:rgba(47,124,168,.11);--c-area:#2F7CA8;--c-cur:#2F7CA8;--c-line:#276A90;--top-bg:#1B3346;--top-ink:#F0F8FD;--top-sub:#A6C0D2;--top-line:rgba(255,255,255,.14);--top-fill:rgba(255,255,255,.08);--top-fill-hover:rgba(255,255,255,.16)}
+html[data-accent="msi"]{--bg:#F7F6F6;--panel:#FFFFFF;--panel2:#EDECEC;--panel-hover:#FBFAFA;--ink:#171416;--ink2:#6B6367;--ink3:#A59DA1;--line:#E5DFE1;--line2:#F0ECEE;--accent:#E52629;--accent-ink:#FFFFFF;--accent-soft:rgba(229,38,41,.10);--c-area:#E52629;--c-cur:#E52629;--c-line:#C31C1F;--top-bg:#080808;--top-ink:#F5F5F5;--top-sub:#939393;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-accent="aorus"]{--bg:#F8F7F4;--panel:#FFFFFF;--panel2:#EFEDE8;--panel-hover:#FCFBF8;--ink:#1B1917;--ink2:#6C665F;--ink3:#A59E95;--line:#E6E2DB;--line2:#F1EEE9;--accent:#FF6A00;--accent-ink:#211000;--accent-soft:rgba(255,106,0,.11);--c-area:#FF6A00;--c-cur:#FF6A00;--c-line:#DE5C00;--top-bg:#0B0B0B;--top-ink:#F5F3F0;--top-sub:#95908A;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-accent="nvidia"]{--bg:#F7F8F3;--panel:#FFFFFF;--panel2:#EEF1E6;--panel-hover:#FBFCF8;--ink:#14170F;--ink2:#646B58;--ink3:#9FA68F;--line:#E2E7D6;--line2:#EFF2E9;--accent:#76B900;--accent-ink:#101700;--accent-soft:rgba(118,185,0,.14);--c-area:#76B900;--c-cur:#76B900;--c-line:#639E00;--top-bg:#000000;--top-ink:#FFFFFF;--top-sub:#A0A0A0;--top-line:rgba(255,255,255,.14);--top-fill:rgba(255,255,255,.08);--top-fill-hover:rgba(255,255,255,.16)}
+html[data-accent="amd"]{--bg:#F9F6F4;--panel:#FFFFFF;--panel2:#F2EAE5;--panel-hover:#FCF9F7;--ink:#201816;--ink2:#6F625C;--ink3:#A89A93;--line:#E9DFD9;--line2:#F3ECE8;--accent:#F26522;--accent-ink:#2A1004;--accent-soft:rgba(242,101,34,.12);--c-area:#F26522;--c-cur:#F26522;--c-line:#D2560F;--top-bg:#0D0A08;--top-ink:#F5F0EC;--top-sub:#988C84;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-accent="tuf"]{--bg:#F8F7F2;--panel:#FFFFFF;--panel2:#F0EDE1;--panel-hover:#FBFAF5;--ink:#1D1B15;--ink2:#6C6656;--ink3:#A49E8B;--line:#E7E2D2;--line2:#F2EEE3;--accent:#D6A000;--accent-ink:#1E1400;--accent-soft:rgba(214,160,0,.13);--c-area:#D6A000;--c-cur:#D6A000;--c-line:#B98A00;--top-bg:#14130D;--top-ink:#F5F2E8;--top-sub:#99937F;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-accent="razer"]{--bg:#F4F7F2;--panel:#FFFFFF;--panel2:#EAEFE6;--panel-hover:#FAFCF8;--ink:#141A11;--ink2:#5F6B57;--ink3:#9AA68F;--line:#DEE5D8;--line2:#EDF1E8;--accent:#2E8B18;--accent-ink:#FFFFFF;--accent-soft:rgba(46,139,24,.11);--c-area:#2E8B18;--c-cur:#2E8B18;--c-line:#257114;--top-bg:#0B0F0A;--top-ink:#F2F7EF;--top-sub:#8E9A86;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-accent="nzxt"]{--bg:#F7F6FA;--panel:#FFFFFF;--panel2:#EFEBF5;--panel-hover:#FBFAFD;--ink:#1B1620;--ink2:#6A6376;--ink3:#A29BAD;--line:#E5E0EC;--line2:#F1EEF7;--accent:#51007A;--accent-ink:#FFFFFF;--accent-soft:rgba(81,0,122,.10);--c-area:#51007A;--c-cur:#51007A;--c-line:#430064;--top-bg:#1E0B2B;--top-ink:#F7F2FB;--top-sub:#B9A6C8;--top-line:rgba(255,255,255,.14);--top-fill:rgba(255,255,255,.08);--top-fill-hover:rgba(255,255,255,.16)}
+html[data-accent="logi"]{--bg:#F5F9FC;--panel:#FFFFFF;--panel2:#E9F3F9;--panel-hover:#FAFDFF;--ink:#121A20;--ink2:#5C6E7A;--ink3:#97A7B3;--line:#DDE9F1;--line2:#EBF3F9;--accent:#0A7BA8;--accent-ink:#FFFFFF;--accent-soft:rgba(10,123,168,.10);--c-area:#0A7BA8;--c-cur:#0A7BA8;--c-line:#08688E;--top-bg:#04212E;--top-ink:#F0FAFF;--top-sub:#9FC4D6;--top-line:rgba(255,255,255,.14);--top-fill:rgba(255,255,255,.08);--top-fill-hover:rgba(255,255,255,.16)}
+html[data-accent="noctua"]{--bg:#F8F4EE;--panel:#FFFFFF;--panel2:#F1E9DE;--panel-hover:#FCF9F4;--ink:#221A15;--ink2:#6E5F54;--ink3:#A79A8D;--line:#E8DED1;--line2:#F3EBE1;--accent:#6B3527;--accent-ink:#FFF8F0;--accent-soft:rgba(107,53,39,.10);--c-area:#6B3527;--c-cur:#6B3527;--c-line:#58291D;--top-bg:#2A1C15;--top-ink:#FAF3EA;--top-sub:#C0AB9B;--top-line:rgba(255,255,255,.14);--top-fill:rgba(255,255,255,.08);--top-fill-hover:rgba(255,255,255,.16)}
+html[data-theme="dark"][data-accent="intel"]{--bg:#101820;--panel:#18232D;--panel2:#22303C;--panel-hover:#1D2934;--ink:#E9F1F8;--ink2:#9AAAB8;--ink3:#697B8A;--line:#2B3A47;--line2:#21303B;--accent:#4DA3E0;--accent-ink:#041A2A;--accent-soft:rgba(77,163,224,.16);--c-area:#4DA3E0;--c-cur:#4DA3E0;--c-line:#74B9EC;--top-bg:#07131D;--top-ink:#EAF4FC;--top-sub:#8EA6B9;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-theme="dark"][data-accent="rog"]{--bg:#141416;--panel:#1D1D20;--panel2:#29292D;--panel-hover:#242427;--ink:#EEEEF1;--ink2:#A3A3AA;--ink3:#73737A;--line:#35353A;--line2:#29292D;--accent:#FF3B4E;--accent-ink:#220005;--accent-soft:rgba(255,59,78,.16);--c-area:#FF3B4E;--c-cur:#FF3B4E;--c-line:#FF6B79;--top-bg:#08080A;--top-ink:#F4F4F6;--top-sub:#8A8A92;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="yuki"]{--bg:#121A21;--panel:#1A242D;--panel2:#25313C;--panel-hover:#202B35;--ink:#EAF2F8;--ink2:#9FB0BE;--ink3:#6F8190;--line:#2F3D49;--line2:#24313C;--accent:#8CCBE8;--accent-ink:#06202D;--accent-soft:rgba(140,203,232,.16);--c-area:#8CCBE8;--c-cur:#8CCBE8;--c-line:#AADCF4;--top-bg:#0E161C;--top-ink:#EAF2F8;--top-sub:#8EA0AE;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.12)}
+html[data-theme="dark"][data-accent="msi"]{--bg:#171416;--panel:#201C1E;--panel2:#2C2628;--panel-hover:#262123;--ink:#F0EAEC;--ink2:#AA9EA3;--ink3:#796E73;--line:#392F33;--line2:#2C2628;--accent:#FF5B61;--accent-ink:#260406;--accent-soft:rgba(255,91,97,.16);--c-area:#FF5B61;--c-cur:#FF5B61;--c-line:#FF8186;--top-bg:#060606;--top-ink:#F5F5F5;--top-sub:#8C8C8C;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="aorus"]{--bg:#1A1714;--panel:#241F1A;--panel2:#312920;--panel-hover:#2B241D;--ink:#F0EBE5;--ink2:#B0A296;--ink3:#807267;--line:#3C332A;--line2:#312920;--accent:#FF8A3D;--accent-ink:#241000;--accent-soft:rgba(255,138,61,.16);--c-area:#FF8A3D;--c-cur:#FF8A3D;--c-line:#FFA66B;--top-bg:#090807;--top-ink:#F5F3F0;--top-sub:#8E857C;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="nvidia"]{--bg:#10140B;--panel:#191F10;--panel2:#252D18;--panel-hover:#1F2712;--ink:#EDF2E3;--ink2:#A4B08E;--ink3:#73805D;--line:#303A21;--line2:#252D18;--accent:#9BD62B;--accent-ink:#0C1400;--accent-soft:rgba(155,214,43,.16);--c-area:#9BD62B;--c-cur:#9BD62B;--c-line:#B4E25B;--top-bg:#000000;--top-ink:#FFFFFF;--top-sub:#969696;--top-line:rgba(255,255,255,.12);--top-fill:rgba(255,255,255,.07);--top-fill-hover:rgba(255,255,255,.14)}
+html[data-theme="dark"][data-accent="amd"]{--bg:#1B1512;--panel:#251D18;--panel2:#32261F;--panel-hover:#2C221C;--ink:#F2EAE4;--ink2:#B0A196;--ink3:#7F7065;--line:#3E3027;--line2:#32261F;--accent:#FF7A3D;--accent-ink:#2A1004;--accent-soft:rgba(255,122,61,.16);--c-area:#FF7A3D;--c-cur:#FF7A3D;--c-line:#FF9A66;--top-bg:#0A0706;--top-ink:#F5F0EC;--top-sub:#94867C;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="tuf"]{--bg:#17160F;--panel:#211F16;--panel2:#2D2A1C;--panel-hover:#272419;--ink:#F0EDDE;--ink2:#ACA589;--ink3:#7B755E;--line:#393522;--line2:#2D2A1C;--accent:#FFD24A;--accent-ink:#231A00;--accent-soft:rgba(255,210,74,.16);--c-area:#FFD24A;--c-cur:#FFD24A;--c-line:#FFDE78;--top-bg:#0D0C08;--top-ink:#F5F2E8;--top-sub:#948E7A;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="razer"]{--bg:#10150E;--panel:#181F15;--panel2:#222B1E;--panel-hover:#1D2519;--ink:#EDF3E8;--ink2:#A3B09A;--ink3:#74806B;--line:#2C3726;--line2:#222B1E;--accent:#5BE83C;--accent-ink:#061700;--accent-soft:rgba(91,232,60,.15);--c-area:#5BE83C;--c-cur:#5BE83C;--c-line:#82F06A;--top-bg:#070A06;--top-ink:#F2F7EF;--top-sub:#84907C;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="nzxt"]{--bg:#15101A;--panel:#1E1724;--panel2:#291F31;--panel-hover:#231A29;--ink:#F0EAF5;--ink2:#AB9FB8;--ink3:#7B6F88;--line:#352A3F;--line2:#291F31;--accent:#B98BE8;--accent-ink:#1E0A2C;--accent-soft:rgba(185,139,232,.16);--c-area:#B98BE8;--c-cur:#B98BE8;--c-line:#CDACF1;--top-bg:#0B0710;--top-ink:#F7F2FB;--top-sub:#9C8AA9;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="logi"]{--bg:#0F161C;--panel:#17222A;--panel2:#20303A;--panel-hover:#1B2831;--ink:#E8F2F8;--ink2:#98AAB6;--ink3:#687A87;--line:#293A46;--line2:#20303A;--accent:#3FCBFF;--accent-ink:#04212E;--accent-soft:rgba(63,203,255,.16);--c-area:#3FCBFF;--c-cur:#3FCBFF;--c-line:#6ED9FF;--top-bg:#050C11;--top-ink:#F0FAFF;--top-sub:#88A6B6;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+html[data-theme="dark"][data-accent="noctua"]{--bg:#1A1410;--panel:#241B16;--panel2:#31251D;--panel-hover:#2B211A;--ink:#F3EBE1;--ink2:#BCAA9A;--ink3:#8A7A6B;--line:#3D2E24;--line2:#31251D;--accent:#D9A473;--accent-ink:#24150C;--accent-soft:rgba(217,164,115,.16);--c-area:#D9A473;--c-cur:#D9A473;--c-line:#E6BE97;--top-bg:#100C09;--top-ink:#FAF3EA;--top-sub:#A2917F;--top-line:rgba(255,255,255,.10);--top-fill:rgba(255,255,255,.06);--top-fill-hover:rgba(255,255,255,.13)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,"HarmonyOS Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;background:var(--bg);color:var(--ink);padding-bottom:56px;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.mono,.rpmv,.dutyv,.c-temp,.v,.fm-v,.tp b{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+button{font-family:inherit}
+h1{font-weight:600;letter-spacing:-.02em}
+
+/* ---- 顶栏：一行，深色 ---- */
+.topbar{background:var(--top-bg);color:var(--top-ink);border-bottom:1px solid var(--top-line)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:12px;padding-bottom:12px}
+.brand{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.brandsub{color:var(--top-sub);font-weight:400}
+.topright{display:flex;align-items:center;gap:14px}
+.chip-live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#7EE2A8;white-space:nowrap}
+.chip-live::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip-live.off{color:#F3A3A3}
+.chip-err{font-size:12px;color:#F3A3A3;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:5px;
+  background:var(--top-fill);border:1px solid var(--top-line);color:var(--top-ink);cursor:pointer;transition:background .12s}
+.iconbtn:hover{background:var(--top-fill-hover)}
+.iconbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- 收藏提示条 ---- */
+.favbar{display:none;background:var(--panel2);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.favbar.show{display:block}
+.favbar .wrap{display:flex;align-items:center;gap:12px;padding-top:9px;padding-bottom:9px}
+.favbar b{font-weight:600;color:var(--ink)}
+.favbar .sp{flex:1}
+.favbar button{background:none;border:0;color:var(--accent-text);cursor:pointer;font-size:12px}
+
+/* ---- 总览页头 ---- */
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:26px 0 16px;flex-wrap:wrap}
+.pagehead h1{font-size:22px}
+.pagehead .sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.temps{display:flex;gap:22px}
+.tp{display:flex;align-items:baseline;gap:8px}
+.tp i{font-style:normal;font-size:11px;font-weight:500;letter-spacing:.05em;color:var(--ink3)}
+.tp b{font-size:18px;font-weight:600}
+.tp.off b{color:var(--ink3)}
+
+/* ---- 总览：卡片网格 ---- */
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:14px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;cursor:pointer;
+  display:flex;flex-direction:column;gap:13px;transition:border-color .12s,background .12s;overflow:hidden}
+.fcard:hover{border-color:var(--accent);background:var(--panel-hover)}
+.fhead{display:flex;align-items:center;gap:11px}
+.ftitle{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.chno{font-size:11px;color:var(--ink3);font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.chno.hide{display:none}
+.nick{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arrow{color:var(--ink3);font-size:16px;align-self:flex-start}
+.fmain{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.fm-k{font-size:11px;font-weight:500;letter-spacing:.05em;color:var(--ink3);text-transform:uppercase;margin-top:2px}
+.fm.r{text-align:right}
+.fm-v{font-size:26px;font-weight:600;line-height:1.1}
+.fm-v .pct{font-size:13px;font-weight:500;color:var(--ink2);margin-left:2px}
+.spark{width:calc(100% + 32px);height:52px;display:block;margin:10px -16px -16px;overflow:hidden}
+.spark .sp-area{fill:var(--c-area);opacity:.20;stroke:none}
+.spark .sp-line{fill:none;stroke:var(--c-line);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark .sp-flat{stroke:var(--ink3);stroke-width:1.5;stroke-dasharray:3 4;opacity:.45}
+.ffoot{display:flex;align-items:center;gap:8px}
+.st{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.st em{font-style:normal;font-size:11px;color:var(--ink2);white-space:nowrap}
+.st.quiet{display:none}
+.dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:var(--absent)}
+.dot.ok{background:var(--ok)} .dot.pc{background:var(--pc)} .dot.manual{background:var(--manual)}
+.dot.bad{background:var(--bad)} .dot.absent{background:var(--absent)}
+.ffoot .chip{height:18px;padding:0 6px;font-size:10px;margin-left:auto;flex:0 0 auto}
+.temp{font-size:12px;color:var(--ink2);white-space:nowrap;flex:0 0 auto}
+.hint{font-size:12px;color:var(--ink3);line-height:1.6}
+#dashGrid>.hint{grid-column:1/-1;padding:34px 22px;text-align:center}
+
+/* ---- 详情页 ---- */
+.crumb{display:flex;align-items:center;gap:16px;margin:24px 0 18px;flex-wrap:wrap}
+.crumb h1{font-size:18px;font-weight:600}
+.back{background:none;border:1px solid var(--line);color:var(--ink2);height:30px;padding:0 12px;border-radius:4px;
+  font-size:12px;cursor:pointer;transition:background .12s}
+.back:hover{background:var(--panel2);color:var(--ink)}
+.detail{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start}
+.stage,.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px}
+.panel{position:sticky;top:20px}
+
+.live-strip{display:flex;gap:34px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.li .k{font-size:11px;font-weight:500;letter-spacing:.05em;line-height:1.35;text-transform:uppercase;color:var(--ink3)}
+.li .v{font-size:28px;font-weight:600;line-height:1.15;margin-top:5px}
+.li .v small{font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--ink3);margin-left:5px}
+.li .k .ksub{margin-left:6px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink3)}
+
+.plothead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:6px}
+.tag{font-size:11px;color:var(--ink2);background:var(--panel2);padding:3px 8px;border-radius:4px;white-space:nowrap}
+.tag:empty{display:none}
+svg.plot{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+
+/* plot SVG */
+svg.plot .gl{stroke:var(--c-grid)}
+svg.plot .gl2{stroke:var(--c-grid)}
+svg.plot .ax{fill:var(--c-axis);font-size:11px}
+svg.plot .area{fill:var(--c-area);opacity:.07}
+svg.plot .ln{stroke:var(--c-line)}
+svg.plot .cur{stroke:var(--c-cur)}
+svg.plot .curdot{fill:var(--c-cur);stroke:var(--c-ring)}
+svg.plot .guide{stroke:var(--accent);stroke-opacity:.45}
+svg.plot .halo{fill:var(--accent);fill-opacity:.12}
+svg.plot .dot{fill:var(--accent);stroke:var(--c-ring)}
+svg.plot .dot-sel{fill:var(--c-ring);stroke:var(--accent)}
+
+/* 转速历史（详情页曲线下方的小图，固定 60 分钟窗口） */
+.histwrap{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.histhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;row-gap:4px;flex-wrap:wrap;margin-bottom:2px}
+.hlabel{font-size:11px;font-weight:500;letter-spacing:.05em;color:var(--ink3)}
+.hleg{display:inline-flex;align-items:center;gap:15px;color:var(--ink3)}
+.hleg .hi{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-variant-numeric:tabular-nums}
+.hleg .hk{color:var(--ink2)}
+.hleg .sw{width:13px;border-top:2px solid var(--c-line);display:block}
+.hleg .sw.t{border-top:1.5px dashed var(--c-temp)}
+svg.histplot{width:100%;height:auto;display:block}
+svg.histplot .hgl{stroke:var(--c-grid)}
+svg.histplot .hax{fill:var(--c-axis);font-size:11px}
+svg.histplot .hax.r{fill:var(--c-line)}
+svg.histplot .hax.t{fill:var(--c-temp)}
+svg.histplot .ha{fill:var(--c-area);opacity:.06}
+svg.histplot .hl{stroke:var(--c-line);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg.histplot .htl{stroke:var(--c-temp);stroke-width:1.5;fill:none;stroke-dasharray:4 3;stroke-linejoin:round;stroke-linecap:round}
+svg.histplot .hd{fill:var(--accent);stroke:var(--c-ring);stroke-width:2}
+svg.histplot .hnone{fill:var(--ink3);font-size:12px}
+
+/* ---- 配置面板 ---- */
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.panel-h>span:first-child{font-size:13px;font-weight:600}
+.blk{padding:16px 0;border-bottom:1px solid var(--line2)}
+.blk:last-of-type{border-bottom:0}
+.grp{display:block;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:9px}
+.txt{height:36px;padding:0 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);
+  font-size:13px;width:100%;font-family:inherit;transition:border-color .12s}
+.txt:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sel{height:30px;padding:0 26px 0 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);
+  color:var(--ink);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;
+  appearance:none;-webkit-appearance:none;background-repeat:no-repeat;background-position:right 9px center;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2397A6B4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.sel:hover{border-color:var(--ink3)}
+.sel:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line)}
+.sel:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+/* 导入预设的选择列表：一行 = 勾选 + 名字 + 箭头 + 目标槽 */
+.picklist{display:flex;flex-direction:column;gap:7px;margin:4px 0 16px}
+.pickrow{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink);cursor:pointer}
+.pickrow input{flex:0 0 auto;margin:0}
+.pickrow .pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickrow .parrow{flex:0 0 auto;color:var(--ink3);font-size:12px}
+.pickrow .sel{flex:0 0 auto;height:26px;font-size:12px}
+.seg{display:inline-flex;background:var(--panel2);border-radius:4px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;font-size:13px;border-radius:3px;color:var(--ink2);
+  cursor:pointer;transition:background .12s;white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg.mini button{padding:4px 10px;font-size:12px}
+.rowline{display:flex;align-items:center;gap:12px}
+.rowline b{font-size:13px;min-width:44px;text-align:right;font-weight:600}
+.chk-line{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.cfgck{margin-top:5px;font-size:12px;color:var(--ink2)}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;background:var(--panel2);border-radius:2px;
+  flex:1;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);
+  border:2px solid var(--panel);cursor:pointer}
+.prow{display:flex;gap:8px;align-items:center}
+.prow .pn{font-size:12px;color:var(--ink3);min-width:20px}
+.prow .pname{flex:1;font-size:13px;color:var(--ink2)}
+.prow .txt{flex:1;min-width:0}
+.prow .txt.pset{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.prow .txt.pnone{background:transparent;border-style:dashed;color:var(--ink3)}
+.prow .txt.pnone::placeholder{color:var(--ink3)}
+/* 曲线右上角：当前选中的点 */
+.pstat{display:flex;align-items:center;gap:8px;min-width:0}
+.pstat .plab{font-size:11px;font-weight:500;letter-spacing:.05em;color:var(--ink3);white-space:nowrap}
+.pstat .pvals{display:inline-flex;align-items:center;gap:11px;min-width:0}
+.pstat .pidx{min-width:21px;height:21px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent-text);border-radius:4px;font-size:11px;font-weight:600;
+  font-variant-numeric:tabular-nums;flex:0 0 auto}
+.pstat .pdval{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.section-line{height:1px;background:var(--line);margin:16px 0}
+
+.btnrow{display:flex;gap:10px;margin-top:18px}
+.btnrow.end{justify-content:flex-end}
+.btn{height:36px;padding:0 16px;border-radius:4px;font-size:13px;font-weight:600;
+  border:1px solid var(--line);background:transparent;color:var(--ink);
+  cursor:pointer;font-family:inherit;transition:background .12s,border-color .12s;white-space:nowrap}
+.btn:hover{background:var(--panel2)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent);filter:brightness(1.06)}
+.btn.danger{background:transparent;border-color:var(--line);color:var(--bad)}
+.btn.danger:hover{background:rgba(224,49,49,.08)}
+.btn.sm{height:30px;padding:0 12px;font-size:12px}
+.btnrow:not(.end) .btn{flex:1}
+
+/* ---- 弹窗 ---- */
+.mask{position:fixed;inset:0;background:var(--mask);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.mask.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:520px;max-width:100%;min-width:0;
+  max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.mscroll{overflow:auto;min-height:0;padding:24px;border-radius:inherit;overscroll-behavior:contain}
+.mscroll::-webkit-scrollbar{width:10px;height:10px}
+.mscroll::-webkit-scrollbar-button{display:none;width:0;height:0}
+.mscroll::-webkit-scrollbar-track{background:transparent}
+.mscroll::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink3) 78%,transparent);
+  border:3px solid transparent;background-clip:content-box;border-radius:99px}
+.mscroll::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink3) 95%,transparent);background-clip:content-box}
+.mscroll::-webkit-scrollbar-corner{background:transparent}
+.modal h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.modal h3 small{font-size:12px;color:var(--ink3);font-weight:400}
+.modal.ask{width:420px}
+.modal.ask h3{margin-bottom:10px}
+.askmsg{font-size:13px;line-height:1.75;color:var(--ink2);margin:0}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line2)}
+.setrow b{font-size:13px;font-weight:600}
+.sd{font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.5}
+.setrow.fold{flex-direction:column;align-items:stretch}
+.setrow.col{flex-direction:column;align-items:stretch;gap:0}
+.pals{display:flex;flex-wrap:wrap;gap:6px;padding-top:11px}
+.pal{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);
+  border-radius:4px;padding:5px 9px;font-size:12px;line-height:1.3;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.pal:hover{background:var(--panel2);color:var(--ink)}
+.pal.on{border-color:var(--accent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.pal i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.fh-l{display:flex;align-items:center;gap:9px}
+.fhdot{width:10px;height:10px;border-radius:50%;background:var(--c,#0068B5);box-shadow:0 0 0 1px rgba(0,0,0,.14);flex:0 0 auto}
+.fh-r{display:flex;align-items:center;gap:8px}
+.fh-r em{font-style:normal;font-size:12px;color:var(--ink2)}
+.themebody{display:none;flex-direction:column;gap:11px;padding-top:13px}
+.setrow.open .themebody{display:flex}
+#rowTheme.open .chev,#rowAbout.open .chev{transform:rotate(90deg)}
+.themebody .pals{padding-top:0}
+.aboutgrid{display:flex;flex-direction:column}
+.aboutgrid>div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  padding:7px 0;border-bottom:1px solid var(--line2)}
+.aboutgrid>div:last-child{border-bottom:0;padding-bottom:0}
+.aboutgrid span{font-size:12px;font-weight:400;color:var(--ink3);flex:0 0 auto}
+.aboutgrid b{font-size:13px;font-weight:600;text-align:right;word-break:break-all;
+  font-variant-numeric:tabular-nums}
+.aboutfoot{display:flex;justify-content:space-between;align-items:center;gap:18px;
+  margin-top:11px;padding-top:11px;border-top:1px solid var(--line2)}
+.aboutfoot span{font-size:12px;color:var(--ink3)}
+.segrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.foldhead{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;
+  cursor:pointer;padding:0;font-size:13px;color:var(--ink)}
+.chev{font-size:11px;color:var(--ink3);display:inline-block;transition:transform .15s}
+.presets{display:none;flex-direction:column;gap:8px;padding-top:12px}
+.setrow.fold.open .presets{display:flex}
+.grp-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.allchk{font-size:12px;display:flex;gap:6px;align-items:center;color:var(--ink2);cursor:pointer}
+.chkgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.chk{display:flex;align-items:center;justify-content:center;height:40px;border:1px solid var(--line);
+  border-radius:5px;background:var(--panel);font-size:13px;font-weight:600;color:var(--ink2);
+  cursor:pointer;user-select:none;transition:background .12s,border-color .12s,color .12s}
+.chk:hover{background:var(--panel2);color:var(--ink)}
+.chk.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text);font-weight:600;
+  box-shadow:inset 0 0 0 1px var(--accent)}
+.allchk input[type=checkbox],.copyopts input[type=checkbox],.chk-line input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;width:15px;height:15px;flex:0 0 auto;margin:0;position:relative;
+  border:1.5px solid var(--line);border-radius:4px;background:var(--panel);cursor:pointer;transition:background .12s,border-color .12s}
+.allchk input[type=checkbox]:checked,.copyopts input[type=checkbox]:checked,.chk-line input[type=checkbox]:checked{
+  background:var(--accent);border-color:var(--accent)}
+.allchk input[type=checkbox]:checked::after,.copyopts input[type=checkbox]:checked::after,.chk-line input[type=checkbox]:checked::after{
+  content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;
+  border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.allchk input[type=checkbox]:indeterminate{background:var(--accent);border-color:var(--accent)}
+.allchk input[type=checkbox]:indeterminate::after{
+  content:'';position:absolute;left:3px;top:6px;width:7px;height:2px;border-radius:1px;background:var(--accent-ink)}
+.copyopts{margin-top:6px}
+.copyopts label{display:flex;align-items:center;gap:8px;font-size:13px;margin:9px 0;cursor:pointer}
+.fileinp{display:none}
+.sw{position:relative;display:inline-block;width:38px;height:22px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:var(--panel2);border:1px solid var(--line);border-radius:22px;transition:.15s;cursor:pointer}
+.sw i::before{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;
+  background:var(--panel);transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--accent);border-color:var(--accent)}
+.sw input:checked+i::before{transform:translateX(16px);background:#fff}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:4px;font-size:11px;font-weight:500;
+  background:var(--panel2);color:var(--ink2)}
+.chip.ok{background:rgba(47,158,68,.12);color:var(--ok)}
+.chip.brand{background:var(--accent-soft);color:var(--accent-text)}
+.chip.amber{background:rgba(12,133,153,.12);color:var(--manual)}
+.chip.bad{background:rgba(224,49,49,.12);color:var(--bad)}
+.chip.mute{background:var(--panel2);color:var(--ink2)}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(10px);
+  background:var(--accent);color:var(--accent-ink);
+  border:1px solid color-mix(in srgb,var(--accent) 62%,var(--ink));
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 24%,transparent),0 2px 6px rgba(0,0,0,.10);
+  padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.18s;z-index:99;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.bad{background:var(--bad);color:var(--panel);
+  border-color:color-mix(in srgb,var(--bad) 62%,var(--ink));
+  box-shadow:0 8px 22px color-mix(in srgb,var(--bad) 26%,transparent),0 2px 6px rgba(0,0,0,.10)}
+
+/* ---- 风扇图标 ---- */
+.fan{width:30px;height:30px;flex:0 0 auto}
+.fan .blades{transform-origin:50px 50px;animation:fanspin 1s linear infinite}
+.fan.stopped .blades{animation:none}
+@keyframes fanspin{to{transform:rotate(360deg)}}
+.fan .ring{stroke:var(--fan-ring);fill:none}
+.fan .blade{fill:var(--fan-a)}
+.fan .hub{fill:var(--fan-hub)}
+.fan .hole{fill:var(--fan-hole)}
+
+/* ---- 响应式 ---- */
+@media(max-width:900px){.detail{grid-template-columns:1fr}.panel{position:static}}
+@media(max-width:760px){
+  .live-strip{gap:22px}
+  .li .v{font-size:24px}
+}
+@media(max-width:560px){
+  .mask{padding:12px}
+  .mscroll{padding:18px 16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-in">
+  <div class="brandbox">
+    <div class="brand"><span id="devNameTop">TOUFU FAN</span><span class="brandsub" data-i18n="brand.sub"> · 控制面板</span></div>
+  </div>
+  <div class="topright">
+    <span class="chip-err" id="connErr" hidden></span>
+    <span class="chip-live" id="connChip">连接中</span>
+    <button class="iconbtn" id="btnSettings" data-i18n-title="set.title" title="设备设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="8" x2="21" y2="8"/><line x1="3" y1="16" x2="21" y2="16"/><circle cx="15.5" cy="8" r="2.7"/><circle cx="8.5" cy="16" r="2.7"/></svg></button>
+  </div>
+</div></header>
+
+<div class="favbar" id="favBar">
+  <div class="wrap">
+    <span data-i18n="fav.msg">按 Ctrl+D 把本页加入收藏夹，下次直接打开</span>
+    <b id="favUrl">—</b>
+    <span class="sp"></span>
+    <button id="favOk" data-i18n="fav.ok">知道了</button>
+  </div>
+</div>
+
+<main class="wrap" id="viewDash">
+  <div class="pagehead">
+    <div class="ph-l">
+      <h1 data-i18n="dash.title">风扇总览</h1>
+      <div class="sub" id="dashSub">正在读取设备状态…</div>
+    </div>
+    <div class="temps" id="tempStrip">
+      <span class="tp"><i>BRT</i><b id="tempBoard">--</b></span>
+      <span class="tp"><i>RMT</i><b id="tempRemote">--</b></span>
+    </div>
+  </div>
+  <div class="dash" id="dashGrid"><div class="hint">正在连接设备…</div></div>
+</main>
+
+<main class="wrap" id="viewDetail" style="display:none">
+  <div class="crumb">
+    <button class="back" id="btnBack" data-i18n="detail.back">‹ 返回总览</button>
+    <h1><span id="dNick">通道 1</span></h1>
+    <span id="dOwner"></span>
+  </div>
+  <div class="detail">
+    <section class="stage">
+      <div class="live-strip">
+        <div class="li"><div class="k" data-i18n="detail.rpm">当前转速</div><div class="v mono"><span id="dRpm">0</span><small>RPM</small></div></div>
+        <div class="li"><div class="k" data-i18n="detail.duty">当前占空比</div><div class="v mono"><span id="dDuty">0</span><small>%</small></div></div>
+        <div class="li"><div class="k"><span data-i18n="detail.curtemp">当前温度</span><span class="ksub" id="dSrc"></span></div><div class="v mono" id="curTemp">--</div></div>
+      </div>
+      <div class="plothead">
+        <div class="pstat"><span class="plab" id="plistLabel"></span><span class="pvals" id="plist"></span></div>
+        <select class="sel" id="curvePre">
+          <option value="-1" data-i18n="pre.custom">自定义</option>
+          <option value="0" data-i18n="pre.def">默认</option>
+          <option value="1" data-i18n="pre.silent">静音</option>
+          <option value="2" data-i18n="pre.bal">均衡</option>
+          <option value="3" data-i18n="pre.perf">性能</option>
+          <option value="4" data-i18n="pre.full">全速</option>
+        </select>
+      </div>
+      <svg class="plot" viewBox="0 0 560 360" id="plot"></svg>
+
+      <div class="histwrap">
+        <div class="histhead">
+          <span class="hlabel" data-i18n="hist.title">转速历史 · 60 分钟</span>
+          <span class="hleg">
+            <span class="hi"><i class="sw"></i><span class="hk" data-i18n="hist.lrpm">转速</span><span id="histPeak"></span></span>
+            <span class="hi"><i class="sw t"></i><span class="hk" id="histSrc">温度</span><span id="histTemp"></span></span>
+          </span>
+        </div>
+        <svg class="histplot" viewBox="0 0 560 132" id="hist"></svg>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="panel-h"><span data-i18n="cfg.title">配置操作</span><span class="tag" id="dirtyTag"></span></div>
+
+      <section class="blk">
+        <label class="grp" data-i18n="cfg.name">CHANNEL NAME · 通道名称</label>
+        <input class="txt" id="nameInput" maxlength="20" data-i18n-ph="cfg.name.ph" placeholder="例如：CPU 进风">
+      </section>
+
+      <section class="blk">
+        <label class="grp" data-i18n="cfg.mode">CONTROL MODE · 控制方式</label>
+        <div class="seg" id="segCtrl">
+          <button data-v="0" class="on" data-i18n="cfg.mode.auto">自动曲线</button>
+          <button data-v="1" data-i18n="cfg.mode.manual">固定占空比</button>
+        </div>
+      </section>
+
+      <section class="blk" id="tempInputSec">
+        <label class="grp" data-i18n="cfg.src">TEMP INPUT · 温度输入</label>
+        <div class="seg" id="segSrc">
+          <button data-v="0" class="on" data-i18n="src.onboard">板载</button>
+          <button data-v="1" data-i18n="src.remote">远端</button>
+        </div>
+        <div class="hint" id="srcHint"></div>
+
+        <label class="grp" style="margin-top:16px" data-i18n="cfg.fs">FAILSAFE · 失效兜底</label>
+        <div class="rowline">
+          <input type="range" id="fsRange" min="0" max="100" step="1">
+          <b class="mono" id="fsVal">45%</b>
+        </div>
+      </section>
+
+      <section class="blk">
+        <label class="grp" data-i18n="cfg.alarm">ALARM · 转速丢失报警</label>
+        <label class="chk-line"><input type="checkbox" id="alarmChk"><span data-i18n="cfg.alarm.on">开启</span></label>
+
+        <label class="grp" style="margin-top:16px" data-i18n="cfg.kick">KICKSTART · 起转占空比</label>
+        <div class="rowline">
+          <input type="range" id="kickRange" min="0" max="60" step="1">
+          <b class="mono" id="kickVal">35%</b>
+        </div>
+        <div class="hint" data-i18n="cfg.kick.hint">低于此值不判转速丢失</div>
+      </section>
+
+      <div class="btnrow">
+        <button class="btn primary" id="btnSave" data-i18n="cfg.save">保存</button>
+        <button class="btn ghost" id="btnCopy" data-i18n="cfg.copy">复制到其他通道</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="mask" id="mask">
+  <div class="modal">
+  <div class="mscroll">
+    <h3 data-i18n="copy.title">复制到其他通道</h3>
+    <div class="grp-row">
+      <label class="grp" data-i18n="copy.target">目标通道</label>
+      <label class="allchk"><input type="checkbox" id="chkAll"><span data-i18n="copy.all">全选（除当前通道）</span></label>
+    </div>
+    <div class="chkgrid" id="chkWays"></div>
+    <div class="section-line"></div>
+    <label class="grp" data-i18n="copy.what">复制内容</label>
+    <div class="copyopts">
+      <label><input type="checkbox" id="optCurve" checked><span data-i18n="copy.curve">曲线 7 点 + 失效兜底 + 手动固定值</span></label>
+      <label><input type="checkbox" id="optSrc" checked><span data-i18n="copy.src">温度输入源</span></label>
+      <label><input type="checkbox" id="optAlarm" checked><span data-i18n="copy.alarm">转速丢失报警开关</span></label>
+      <label><input type="checkbox" id="optKick" checked><span data-i18n="copy.kick">起转占空比</span></label>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnCopyCancel" data-i18n="btn.cancel">取消</button>
+      <button class="btn primary" id="btnCopyOk" data-i18n="copy.ok">确认复制</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="mask" id="maskSettings">
+  <div class="modal">
+  <div class="mscroll">
+    <h3><span data-i18n="set.title">设备设置</span><small id="devModelSet">—</small></h3>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.name">设备名称</b>
+        <div class="sd" data-i18n="set.name.d">留空恢复为型号</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input class="txt" id="devNameInput" type="text" maxlength="20" style="width:180px" placeholder="TOUFU FAN">
+        <button class="btn ghost sm" id="btnSetName" data-i18n="set.name.b">保存</button>
+      </div>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.ip">设备 IP</b>
+        <div class="sd" id="ipHint">当前 IP — · 0 = 自动分配；改动后重启</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input class="txt" id="ipInput" type="number" min="100" max="229" step="1" style="width:76px" data-i18n-ph="set.ip.ph" placeholder="自动">
+        <button class="btn ghost sm" id="btnSetIp" data-i18n="set.ip.b">设置</button>
+      </div>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.msc">U盘地址卡</b>
+        <div class="sd" data-i18n="set.msc.d">单次：打开本页后转为关闭；改动后重启</div>
+      </div>
+      <div class="seg mini" id="segMsc">
+        <button data-v="0" data-i18n="set.msc.off">关闭</button>
+        <button data-v="1" data-i18n="set.msc.once">单次</button>
+        <button data-v="2" data-i18n="set.msc.always">永久</button>
+      </div>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.dl">安装包</b>
+        <div class="sd" data-i18n="set.dl.d">Windows插件 与 Linux驱动 两个文件夹，打包成 zip</div>
+      </div>
+      <button class="btn ghost sm" id="btnDl" data-i18n="set.dl.b">下载</button>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.led">心跳灯</b>
+      </div>
+      <label class="sw"><input type="checkbox" id="ledChk"><i></i></label>
+    </div>
+
+    <div class="setrow col" id="rowTheme">
+      <button class="foldhead" id="btnThemeHead">
+        <span class="fh-l"><i class="fhdot" id="themeDot"></i><b data-i18n="set.ui">界面</b></span>
+        <span class="fh-r"><em id="themeNow"></em><span class="chev" id="themeChev">›</span></span>
+      </button>
+      <div class="themebody" id="themeBody">
+        <div class="segrow">
+          <div class="seg mini" id="segLang">
+            <button data-v="zh">中文</button>
+            <button data-v="en">English</button>
+          </div>
+          <div class="seg mini" id="segTheme">
+            <button data-v="light" data-i18n="set.theme.light">浅色</button>
+            <button data-v="dark" data-i18n="set.theme.dark">深色</button>
+          </div>
+        </div>
+        <div class="pals" id="palList">
+        <button class="pal" data-p="intel"><i style="--c:#0068B5"></i><span data-i18n="pal.intel">Intel 蓝</span></button>
+        <button class="pal" data-p="rog"><i style="--c:#D5001C"></i><span data-i18n="pal.rog">ROG 红黑</span></button>
+        <button class="pal" data-p="yuki"><i style="--c:#7FB9D8"></i><span data-i18n="pal.yuki">ROG 吹雪</span></button>
+        <button class="pal" data-p="msi"><i style="--c:#E52629"></i><span data-i18n="pal.msi">微星 龙红</span></button>
+        <button class="pal" data-p="aorus"><i style="--c:#FF6A00"></i><span data-i18n="pal.aorus">技嘉 雕橙</span></button>
+        <button class="pal" data-p="nvidia"><i style="--c:#76B900"></i><span data-i18n="pal.nvidia">NVIDIA 绿</span></button>
+        <button class="pal" data-p="amd"><i style="--c:#F26522"></i><span data-i18n="pal.amd">AMD 锐龙</span></button>
+        <button class="pal" data-p="tuf"><i style="--c:#E0AC00"></i><span data-i18n="pal.tuf">TUF 战术黄</span></button>
+        <button class="pal" data-p="razer"><i style="--c:#44D62C"></i><span data-i18n="pal.razer">雷蛇 荧光绿</span></button>
+        <button class="pal" data-p="nzxt"><i style="--c:#51007A"></i><span data-i18n="pal.nzxt">NZXT 紫</span></button>
+        <button class="pal" data-p="logi"><i style="--c:#00B8FC"></i><span data-i18n="pal.logi">罗技 G 青</span></button>
+        <button class="pal" data-p="noctua"><i style="--c:#B07C4F"></i><span data-i18n="pal.noctua">猫头鹰 米棕</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.cfg">配置备份</b>
+        <label class="chk-line cfgck"><input type="checkbox" id="cfgWithP"><span data-i18n="set.cfg.withp">包含用户预设</span></label>
+      </div>
+      <div style="display:flex;gap:6px;flex:0 0 auto">
+        <button class="btn ghost sm" id="btnCfgExport" data-i18n="set.cfg.export">导出</button>
+        <button class="btn ghost sm" id="btnCfgImport" data-i18n="set.cfg.import">导入</button>
+        <input type="file" class="fileinp" id="cfgFile" accept=".txt,.cfg,text/plain">
+      </div>
+    </div>
+
+    <div class="setrow fold" id="presetFold">
+      <button class="foldhead" id="presetHead" type="button" aria-expanded="false">
+        <span>
+          <b data-i18n="set.preset">配置预设</b>
+        </span>
+        <span class="chev" data-i18n="set.preset.more">展开</span>
+      </button>
+      <div class="presets" id="presetList"></div>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.factory">恢复出厂设置</b>
+      </div>
+      <button class="btn danger sm" id="btnFactory" data-i18n="set.factory.b">恢复</button>
+    </div>
+
+    <div class="setrow">
+      <div>
+        <b data-i18n="set.reboot">重启设备</b>
+      </div>
+      <button class="btn ghost sm" id="btnReboot" data-i18n="set.reboot.b">重启</button>
+    </div>
+
+    <div class="setrow col" id="rowAbout">
+      <button class="foldhead" id="btnAboutHead" type="button" aria-expanded="false">
+        <span class="fh-l"><b data-i18n="set.about">关于</b></span>
+        <span class="fh-r"><span class="chev">›</span></span>
+      </button>
+      <div class="themebody" id="aboutBody">
+        <div class="aboutgrid">
+          <div><span data-i18n="dev.model">设备型号</span><b id="abModel">—</b></div>
+          <div><span data-i18n="dev.host">设备域名</span><b id="abHost">—</b></div>
+          <div><span data-i18n="dev.ip">设备 IP</span><b id="abIp">—</b></div>
+          <div><span data-i18n="dev.sn">序列号</span><b id="abSn">—</b></div>
+        </div>
+        <div class="aboutfoot">
+          <span data-i18n="set.boot">刷机模式</span>
+          <button class="btn ghost sm" id="btnBoot" data-i18n="set.boot.b">进入</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btnrow end">
+      <button class="btn ghost" id="btnSetClose" data-i18n="btn.close">关闭</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="mask" id="maskAsk">
+  <div class="modal ask" role="dialog" aria-modal="true">
+  <div class="mscroll">
+    <h3><span id="askTitle">—</span></h3>
+    <p class="askmsg" id="askMsg"></p>
+    <div class="btnrow end">
+      <button class="btn primary" id="askYes" data-i18n="btn.ok">确定</button>
+      <button class="btn ghost" id="askNo" data-i18n="btn.cancel">取消</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="mask" id="maskPick">
+  <div class="modal ask" role="dialog" aria-modal="true">
+  <div class="mscroll">
+    <h3><span data-i18n="t.cfg.pick.title">导入预设</span></h3>
+    <p class="askmsg" data-i18n="t.cfg.pick.msg">本机设置将按文件整份覆盖。勾选要导入的预设，并选择放进哪个槽位。</p>
+    <div class="picklist" id="pickList"></div>
+    <div class="btnrow end">
+      <button class="btn primary" id="pickYes" data-i18n="set.cfg.import">导入</button>
+      <button class="btn ghost" id="pickNo" data-i18n="btn.cancel">取消</button>
+    </div>
+  </div>
+  </div>
+</div>
+<script>
+/* ================= DEMO · 模拟数据 =================
+ * 仅 demo.html 使用，拦截 fetch 返回假状态；firmware.html 里没有这段代码。
+ * 数据形状与真机 /api/status 一致：tb/tr 为 0.1°C，无效为 -999。
+ * 每个通道持有自己的一份配置，载入预设会真的改全部通道（和固件一致）。 */
+(function(){
+  const names=['CPU 进风','CPU 排风','显卡进风','前面板','顶部排风','硬盘位','','机箱底部','','冷排下'];
+  const rpm =[1240,1180,0,960,1420,0,0,0,1330,1270];
+  const temp=[352,349,355,351,360,348,346,353,358,350];
+  const own =[0,3,3,1,2,3,3,3,3,3];   /* 0=PC 1=固定 2=失效兜底 3=自动曲线 */
+  const row =[0,0,3,0,0,2,1,3,0,0];   /* 0=正常 1=丢转速 2=不报警 3=未接 */
+  const al  =[1,1,1,1,1,0,1,1,1,1];   /* 5 号关了报警：丢转速只提示不报警 */
+  const BI_T=[20,40,60,70,80,90,100];
+  const BI_D=[[40,40,65,65,65,95,100],[20,25,40,50,65,85,100],
+              [20,35,55,70,85,95,100],[20,50,70,85,95,100,100],
+              [100,100,100,100,100,100,100]];
+  let seq=3, ui=0;
+  /* 界面偏好存在 localStorage 里，刷新 demo 页也能看到"保存"效果
+   * （真机上这份值在 Flash 的配置记录里）。 */
+  try{ui=parseInt(localStorage.getItem('demo.ui')||'0',10)||0;}catch(e){ui=0;}
+  const chs=names.map(function(n,i){
+    return {name:n,rpm:rpm[i],t:temp[i],own:own[i],row:row[i],al:al[i],
+            src:0,asrc:(i%3===0?1:0),ctrl:(own[i]===1?1:0),
+            manual:60,fs:45,kick:35,ct:BI_T.slice(),cd:BI_D[0].slice()};
+  });
+  function status(){
+    const j={host:'toufu-0A3F',ip:'192.168.100.1',sn:'E6605823A1B2',
+             model:'TOUFU FAN 10CH',name:'我的主机',fans:10,seq:seq,
+             sok:1,led:1,msc:1,ipnet3:0,ui:ui,tb:352,tr:361,ch:[]};
+    for(let i=0;i<10;i++){
+      const c=chs[i];
+      const duty=(c.own===1)?c.manual:(c.own===2?c.fs:c.cd[2]);
+      j.ch.push({i:i,name:c.name,rpm:c.rpm,t:c.t,duty:duty,
+        src:c.src,asrc:c.asrc,ctrl:c.ctrl,own:c.own,row:c.row,al:c.al,tl:0,ls:0,
+        fs:c.fs,manual:c.manual,kick:c.kick,eg:100,per:2000,
+        ct:c.ct.slice(),cd:c.cd.slice()});
+    }
+    return j;
+  }
+  function presets(){
+    const bi=['Default','Silent','Balanced','Performance','Full speed'];
+    const p=[];
+    for(let i=0;i<10;i++){
+      if(i<5) p.push({i:i,u:1,b:1,n:bi[i]});
+      else    p.push({i:i,u:(i===5||i===7?1:0),b:0,n:(i===5?'夜间':(i===7?'夏天':'')),});
+    }
+    return {p:p};
+  }
+  /* 60 分钟转速历史：180 点 × 20 s，仿真数据带缓慢漂移和小幅抖动，
+   * 形状与 /api/history 一致（ms=每点毫秒，r=RPM，d=%，t=0.1℃）。 */
+  function history(i){
+    const c=chs[i]||chs[0];
+    const n=180, ms=20000, r=[], d=[], t=[];
+    const base=c.rpm||600;
+    for(let k=0;k<n;k++){
+      const ph=k/n*Math.PI*2;
+      let v=base*(1+0.06*Math.sin(ph*1.7)+0.025*Math.sin(ph*7.3));
+      v+=((k*37+i*11)%9-4)*base*0.004;          /* 确定性抖动，不用 Math.random */
+      if(k>120&&k<134&&i%3!==0)v*=0.55;         /* 中间来一段掉速，看得出曲线在动 */
+      if(c.row===3)v=0;
+      r.push(Math.max(0,Math.round(v)));
+      d.push(Math.round(Math.min(100,Math.max(0,(c.cd[2]||60)+8*Math.sin(ph*1.7)))));
+      t.push(Math.round((c.t||350)+55*Math.sin(ph*1.7-0.6)));
+    }
+    return {ms:ms,n:n,r:r,d:d,t:t};
+  }
+  window.fetch=async function(u,o){
+    if(String(u).indexOf('/api/')<0) return {ok:true,status:200,json:async()=>({})};
+    const body=(o&&o.body)?JSON.parse(o.body):{};
+    if(String(u).indexOf('/api/status')>=0) return {ok:true,status:200,json:async()=>status()};
+    if(String(u).indexOf('/api/presets')>=0) return {ok:true,status:200,json:async()=>presets()};
+    if(String(u).indexOf('/api/history')>=0){
+      const q=String(u).match(/[?&]i=(-?\d+)/);
+      const idx=q?parseInt(q[1],10):0;
+      return {ok:true,status:200,json:async()=>history(idx<0||idx>9?0:idx)};
+    }
+    if(String(u).indexOf('/api/save')>=0){
+      const c=chs[body.ch];
+      if(c){
+        if(body.ctrl!==undefined)c.ctrl=body.ctrl;
+        if(body.src!==undefined)c.src=body.src;
+        if(Array.isArray(body.t))c.ct=body.t.slice();
+        if(Array.isArray(body.d))c.cd=body.d.slice();
+        if(body.name!==undefined)c.name=body.name;
+        if(body.fs!==undefined)c.fs=body.fs;
+        if(body.kick!==undefined)c.kick=body.kick;
+        if(body.manual!==undefined)c.manual=body.manual;
+        if(body.al!==undefined)c.al=body.al;
+      }
+      seq++;return {ok:true,status:200,json:async()=>({ok:true})};
+    }
+    if(String(u).indexOf('/api/control')>=0){
+      if(body.cmd==='ui'){ ui=body.v|0; seq++;
+        try{localStorage.setItem('demo.ui',String(ui));}catch(e){}
+        return {ok:true,status:200,json:async()=>({ok:true})}; }
+      if(body.cmd==='preset_load'&&typeof body.v==='number'){
+        /* 全部通道一起换：曲线 / 控制方式 / 兜底 / 起转，和固件内置档位一致 */
+        const v=(body.v>=0&&body.v<5)?body.v:0;
+        for(const c of chs){
+          c.ctrl=(v===4)?1:0; c.manual=(v===4)?100:50;
+          c.fs=45; c.kick=35; c.own=(v===4)?1:3;
+          c.ct=BI_T.slice(); c.cd=BI_D[v].slice();
+        }
+        seq++;
+        return {ok:true,status:200,json:async()=>({ok:true,changed:false})};
+      }
+    }
+    /* 其余 control / reboot / name / led / msc / ip / preset_* 一律简单应答 */
+    return {ok:true,status:200,json:async()=>({ok:true,changed:false})};
+  };
+})();
+
+"use strict";
+const $=id=>document.getElementById(id);
+const SVGNS='http://www.w3.org/2000/svg';
+
+const LANG_KEY='toufu.lang', THEME_KEY='toufu.theme', PAL_KEY='toufu.palette', PAL_DEF='intel';
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+let LANG=lsGet(LANG_KEY,'zh')==='en'?'en':'zh';
+let THEME=lsGet(THEME_KEY,'light')==='dark'?'dark':'light';
+let PAL=lsGet(PAL_KEY,PAL_DEF);
+
+const I18N={
+zh:{
+  'brand.sub':' · 控制面板',
+  'dev.host':'设备域名','dev.ip':'设备 IP','dev.sn':'序列号','dev.model':'设备型号',
+  'conn.ing':'连接中','conn.on':'已连接','conn.off':'连接断开','conn.boot':'刷机模式',
+  'conn.wait':'正在连接设备…','dash.reading':'正在读取设备状态…',
+  'dash.title':'风扇总览',
+  'dash.sub':'{n} 通道','dash.stale':'连接断开 · 显示断开前的数据（{err}）',
+
+  'card.ch':'通道','card.duty':'占空比',
+  'st.lost':'转速丢失','st.noalarm':'不报警','st.absent':'未接风扇',
+  'own.pc':'PC 接管','own.manual':'固定占空比','own.failsafe':'失效兜底','own.curve':'自动曲线',
+  'src.onboard':'板载','src.remote':'远端','src.failsafe':'失效兜底',
+
+  'detail.back':'‹ 返回总览',
+  'detail.rpm':'当前转速','detail.duty':'当前占空比',
+  'detail.src.s':'- {s}',
+  'detail.curtemp':'当前温度',
+  'hist.title':'转速历史 · 60 分钟',
+  'hist.lrpm':'转速','hist.ltemp':'温度','hist.ltemp.src':'温度·{s}',
+  'hist.peak':'峰值 {v} RPM','hist.temp':'{a}–{b} ℃','hist.empty':'正在记录…',
+
+  'cfg.title':'配置操作',
+  'cfg.name':'CHANNEL NAME · 通道名称',
+  'cfg.name.ph':'例如：CPU 进风',
+  'cfg.mode':'CONTROL MODE · 控制方式','cfg.mode.auto':'自动曲线','cfg.mode.manual':'固定占空比',
+  'cfg.src':'TEMP INPUT · 温度输入',
+  'cfg.src.legacy':'旧配置的兜底源按板载显示，保存后写回。',
+  'cfg.fs':'FAILSAFE · 失效兜底',
+  'cfg.point':'当前点',
+  'cfg.alarm':'ALARM · 转速丢失报警','cfg.alarm.on':'开启',
+  'cfg.kick':'KICKSTART · 起转占空比','cfg.kick.hint':'低于此值不判转速丢失',
+  'cfg.save':'保存','cfg.saving':'保存中…','cfg.copy':'复制到其他通道',
+  'cfg.dirty':'● 未保存',
+
+  'copy.title':'复制到其他通道',
+  'copy.target':'目标通道','copy.all':'全选（除当前通道）','copy.what':'复制内容',
+  'copy.curve':'曲线 7 点 + 失效兜底 + 固定占空比','copy.src':'温度输入源',
+  'copy.alarm':'转速丢失报警开关','copy.kick':'起转占空比','copy.ok':'确认复制',
+
+  'set.title':'设备设置',
+  'set.ui':'界面','set.theme.light':'浅色','set.theme.dark':'深色',
+  'set.about':'关于',
+  'pal.intel':'Intel 蓝','pal.rog':'ROG 红黑','pal.yuki':'ROG 吹雪','pal.msi':'微星 龙红',
+  'pal.aorus':'技嘉 雕橙','pal.nvidia':'NVIDIA 绿','pal.amd':'AMD 锐龙橙','pal.tuf':'TUF 战术黄',
+  'pal.razer':'雷蛇 荧光绿','pal.nzxt':'NZXT 紫','pal.logi':'罗技 G 青','pal.noctua':'猫头鹰 米棕',
+  'set.name':'设备名称','set.name.d':'留空恢复为型号',
+  'set.name.b':'保存',
+  'set.led':'心跳灯',
+  'set.msc':'U 盘地址卡','set.msc.d':'单次：打开本页后转为关闭；改动后重启设备','set.msc.off':'关闭','set.msc.once':'单次','set.msc.always':'永久',
+  'set.dl':'安装包','set.dl.d':'Windows 插件与 Linux 驱动两个文件夹，打包为 zip','set.dl.b':'下载',
+  'set.ip':'设备 IP','set.ip.cur':'当前 {ip}','set.ip.d':'0 = 自动分配；改动后重启设备',
+  'set.ip.ph':'自动','set.ip.b':'设置',
+  'set.cfg':'配置备份',
+  'set.cfg.export':'导出','set.cfg.import':'导入','set.cfg.withp':'包含用户预设',
+  'set.preset':'配置预设',
+  'set.preset.more':'展开','set.preset.less':'收起',
+  'set.preset.save':'保存','set.preset.load':'载入','set.preset.del':'删除',
+  'set.preset.empty':'空',
+  'pre.custom':'自定义',
+  'pre.def':'默认','pre.silent':'静音','pre.bal':'均衡','pre.perf':'性能','pre.full':'全速',
+  'set.reboot':'重启设备','set.reboot.b':'重启',
+  'set.boot':'刷机模式','set.boot.b':'进入',
+  'set.factory':'恢复出厂设置',
+  'set.factory.b':'恢复',
+
+  'btn.cancel':'取消','btn.ok':'确定','btn.close':'关闭','ask.title':'请确认',
+
+  't.saved':'已保存到设备','t.savefail':'保存失败',
+  't.flashfail':'写入 Flash 失败，重启后配置可能丢失',
+  't.savefail.e':'保存失败：{e}',
+  't.copy.pick':'请先选择目标通道','t.copy.done':'已复制并保存到 Flash',
+  't.copy.partial':'复制完成，但写入 Flash 失败','t.copy.fail':'复制失败',
+  't.dirty.leave':'有未保存的修改，确定离开？',
+  't.dirty.copy':'当前有未保存的修改，复制不会带上它们。继续？',
+  't.reboot.confirm':'确定重启设备？','t.factory.confirm':'确定恢复出厂设置？所有配置和 5 组用户预设都会回到默认值，不可撤销。',
+  't.reboot.ing':'正在重启设备…','t.factory.ing':'正在恢复出厂…',
+  't.boot.confirm':'确定进入刷机模式？设备会变成一块名为 RP2350 的 U 盘，本页随即断开；期间风扇不再受控，刷完固件后自动恢复。',
+  't.boot.ing':'已进入刷机模式：把 UF2 拖进 RP2350 磁盘即可，刷完自动重启',
+  't.cfg.exported':'配置已导出','t.cfg.import.ok':'配置已导入','t.cfg.import.okp':'配置已导入，并写入 {n} 组预设','t.cfg.import.bad':'配置文件无效或损坏',
+  't.cfg.import.confirm':'导入会覆盖本机全部设置（含通道名、设备名、IP、U 盘模式），确定继续？',
+  't.cfg.pick.title':'导入预设','t.cfg.pick.msg':'本机设置将按文件整份覆盖。勾选要导入的预设，并选择放进哪个槽位。',
+  't.cfg.pick.dup':'有两个预设选了同一个槽位','t.cfg.slot':'槽位 {n}','t.preset.unnamed':'未命名',
+  't.cfg.reboot':'IP/U盘模式已变化，设备正在重启，请用新地址重新打开页面',
+  't.preset.saved':'预设 {n} 已保存','t.preset.loaded':'预设「{n}」已载入全部 {nch} 个通道','t.preset.deleted':'预设 {n} 已删除',
+  't.preset.load.confirm':'将把预设「{n}」的风扇参数载入全部 {nch} 个通道（温度源、控制方式、曲线、占空比）。通道名和整机设置保持不变。',
+  'pre.ask.title':'载入预设',
+  't.pre.load.confirm':'将把「{n}」载入全部 {nch} 个通道，覆盖各通道的曲线、控制方式、失效兜底和起转占空比。通道名、温度源、报警设置保持不变。',
+  't.pre.loaded':'「{n}」已载入全部 {nch} 个通道',
+  't.preset.del.confirm':'删除预设 {n}？不可撤销。','t.preset.bad':'槽位 {n} 是空的',
+  't.ip.bad':'X 必须是 0 或 100–229 之间的整数','t.ip.confirm':'把设备 IP 改为 192.168.{x}.1？设备会重启，请用新地址重新打开页面。',
+  't.ip.auto':'恢复为自动分配','t.ip.ing':'正在设置 IP 并重启设备…',
+  't.led.on':'心跳灯已开启','t.led.off':'心跳灯已关闭',
+  't.timeout':'请求超时','t.try':'可以试试 {url}',
+  'fav.msg':'按 Ctrl+D 收藏本页，下次直接打开','fav.ok':'知道了',
+},
+en:{
+  'brand.sub':' · Control Panel',
+  'dev.host':'Hostname','dev.ip':'IP address','dev.sn':'Serial number','dev.model':'Model',
+  'conn.ing':'Connecting','conn.on':'Connected','conn.off':'Disconnected','conn.boot':'Update mode',
+  'conn.wait':'Connecting to device…','dash.reading':'Reading device status…',
+  'dash.title':'Fan Overview',
+  'dash.sub':'{n} channels','dash.stale':'Disconnected · showing data from before the link dropped ({err})',
+
+  'card.ch':'Channel','card.duty':'Duty',
+  'st.lost':'RPM lost','st.noalarm':'No alarm','st.absent':'No fan',
+  'own.pc':'PC control','own.manual':'Fixed duty','own.failsafe':'Failsafe','own.curve':'Auto curve',
+  'src.onboard':'Onboard','src.remote':'Remote','src.failsafe':'Failsafe',
+
+  'detail.back':'‹ Back to overview',
+  'detail.rpm':'Current RPM','detail.duty':'Current duty',
+  'detail.src.s':'- {s}',
+  'detail.curtemp':'Current temperature',
+  'hist.title':'RPM history · 60 min',
+  'hist.lrpm':'RPM','hist.ltemp':'Temp','hist.ltemp.src':'Temp·{s}',
+  'hist.peak':'Peak {v} RPM','hist.temp':'{a}–{b} ℃','hist.empty':'Recording…',
+
+  'cfg.title':'Configuration',
+  'cfg.name':'CHANNEL NAME',
+  'cfg.name.ph':'e.g. CPU intake',
+  'cfg.mode':'CONTROL MODE','cfg.mode.auto':'Auto curve','cfg.mode.manual':'Fixed duty',
+  'cfg.src':'TEMP INPUT',
+  'cfg.src.legacy':'Legacy failsafe source shown as Onboard; rewritten on save.',
+  'cfg.fs':'FAILSAFE',
+  'cfg.point':'Current point',
+  'cfg.alarm':'ALARM','cfg.alarm.on':'Enabled',
+  'cfg.kick':'KICKSTART','cfg.kick.hint':'No lost-RPM check below this duty',
+  'cfg.save':'Save','cfg.saving':'Saving…','cfg.copy':'Copy to channels',
+  'cfg.dirty':'● Unsaved',
+
+  'copy.title':'Copy to other channels',
+  'copy.target':'Target channels','copy.all':'Select all (except current)','copy.what':'What to copy',
+  'copy.curve':'7-point curve + failsafe + fixed duty','copy.src':'Temperature input',
+  'copy.alarm':'Lost-RPM alarm switch','copy.kick':'Kickstart duty','copy.ok':'Copy',
+
+  'set.title':'Device settings',
+  'set.ui':'Interface','set.theme.light':'Light','set.theme.dark':'Dark',
+  'set.about':'About',
+  'pal.intel':'Intel Blue','pal.rog':'ROG Red','pal.yuki':'ROG White','pal.msi':'MSI Red',
+  'pal.aorus':'AORUS Orange','pal.nvidia':'NVIDIA Green','pal.amd':'Ryzen Orange','pal.tuf':'TUF Yellow',
+  'pal.razer':'Razer Green','pal.nzxt':'NZXT Purple','pal.logi':'Logitech Cyan','pal.noctua':'Noctua Tan',
+  'set.name':'Device name','set.name.d':'Blank restores the model name',
+  'set.name.b':'Save',
+  'set.led':'Heartbeat LED',
+  'set.msc':'USB drive','set.msc.d':'Once: turns off after this page is opened. Changing it reboots the device.','set.msc.off':'Off','set.msc.once':'Once','set.msc.always':'Always',
+  'set.dl':'Installers','set.dl.d':'Windows plugin and Linux driver folders, packed as a zip','set.dl.b':'Download',
+  'set.ip':'Device IP','set.ip.cur':'Current {ip}','set.ip.d':'0 = automatic. Changing it reboots the device.',
+  'set.ip.ph':'Auto','set.ip.b':'Set',
+  'set.cfg':'Configuration backup',
+  'set.cfg.export':'Export','set.cfg.import':'Import','set.cfg.withp':'Include user presets',
+  'set.preset':'Configuration presets',
+  'set.preset.more':'Show','set.preset.less':'Hide',
+  'set.preset.save':'Save','set.preset.load':'Load','set.preset.del':'Delete',
+  'set.preset.empty':'Empty',
+  'pre.custom':'Custom',
+  'pre.def':'Default','pre.silent':'Silent','pre.bal':'Balanced','pre.perf':'Performance','pre.full':'Full speed',
+  'set.reboot':'Reboot','set.reboot.b':'Reboot',
+  'set.boot':'Firmware update mode','set.boot.b':'Enter',
+  'set.factory':'Factory reset',
+  'set.factory.b':'Reset',
+
+  'btn.cancel':'Cancel','btn.ok':'OK','btn.close':'Close','ask.title':'Please confirm',
+
+  't.saved':'Saved to device','t.savefail':'Save failed',
+  't.flashfail':'Flash write failed; settings may be lost after a reboot',
+  't.savefail.e':'Save failed: {e}',
+  't.copy.pick':'Select at least one channel first','t.copy.done':'Copied and saved to Flash',
+  't.copy.partial':'Copied, but the Flash write failed','t.copy.fail':'Copy failed',
+  't.dirty.leave':'You have unsaved changes. Leave anyway?',
+  't.dirty.copy':'Unsaved changes will not be copied. Continue?',
+  't.reboot.confirm':'Reboot the device?','t.factory.confirm':'Factory reset? All settings and the 5 user presets return to defaults. This cannot be undone.',
+  't.reboot.ing':'Rebooting…','t.factory.ing':'Resetting…',
+  't.boot.confirm':'Enter firmware update mode? The device becomes a USB drive named RP2350 and this page disconnects. Fan control stops until the new firmware boots.',
+  't.boot.ing':'Firmware update mode: drop the UF2 onto the RP2350 drive; it reboots when done',
+  't.cfg.exported':'Configuration exported','t.cfg.import.ok':'Configuration imported','t.cfg.import.okp':'Configuration imported, {n} presets written','t.cfg.import.bad':'Invalid or corrupted config file',
+  't.cfg.import.confirm':'Importing overwrites every setting on this device (channel names, device name, IP, USB drive mode). Continue?',
+  't.cfg.pick.title':'Import presets','t.cfg.pick.msg':'All settings will be overwritten from the file. Choose which presets to import and where to put them.',
+  't.cfg.pick.dup':'Two presets target the same slot','t.cfg.slot':'Slot {n}','t.preset.unnamed':'Untitled',
+  't.cfg.reboot':'IP/USB mode changed; device is rebooting. Reopen at the new address',
+  't.preset.saved':'Preset {n} saved','t.preset.loaded':'Preset "{n}" applied to all {nch} channels','t.preset.deleted':'Preset {n} deleted',
+  't.preset.load.confirm':'Apply the fan settings of preset "{n}" to all {nch} channels (temp source, control mode, curve, duties). Channel names and machine settings are kept.',
+  'pre.ask.title':'Load preset',
+  't.pre.load.confirm':'Apply "{n}" to all {nch} channels? This overwrites each channel\'s curve, control mode, failsafe and kickstart duty. Channel names, temp source and alarm setting stay as they are.',
+  't.pre.loaded':'"{n}" applied to all {nch} channels',
+  't.preset.del.confirm':'Delete preset {n}? Cannot be undone.','t.preset.bad':'Slot {n} is empty',
+  't.ip.bad':'X must be 0 or an integer from 100 to 229','t.ip.confirm':'Change the device IP to 192.168.{x}.1? The device will reboot; reopen it at the new address.',
+  't.ip.auto':'Restored automatic assignment','t.ip.ing':'Setting IP and rebooting…',
+  't.led.on':'Heartbeat LED on','t.led.off':'Heartbeat LED off',
+  't.timeout':'Request timed out','t.try':'Try {url}',
+  'fav.msg':'Bookmark this page with Ctrl+D, then open it directly next time','fav.ok':'Got it',
+},
+};
+
+function t(key,vars){
+  const tbl=I18N[LANG]||I18N.zh;
+  let out=(tbl[key]!==undefined)?tbl[key]:(I18N.zh[key]!==undefined?I18N.zh[key]:key);
+  if(vars)for(const k in vars)out=out.split('{'+k+'}').join(vars[k]);
+  return out;
+}
+
+function applyLangStatic(){
+  document.documentElement.setAttribute('lang',LANG==='en'?'en':'zh-CN');
+  document.title=LANG==='en'?'TouFu Fan · Control Panel':'TouFu Fan · 控制面板';
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=t(e.dataset.i18nPh);});
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>{e.title=t(e.dataset.i18nTitle);});
+}
+function refreshIpHint(){
+  const e=$('ipHint');
+  if(e)e.textContent=t('set.ip.cur',{ip:(ST&&ST.ip)||'—'})+' · '+t('set.ip.d');
+}
+function refreshThemeNow(){
+  const now=$('themeNow'),dot=$('themeDot');
+  if(now)now.textContent=(LANG==='en'?'English':'中文')+' · '+t('pal.'+PAL)+' · '+t('set.theme.'+THEME);
+  if(dot){
+    const i=document.querySelector('#palList .pal[data-p="'+PAL+'"] i');
+    if(i)dot.style.setProperty('--c',i.style.getPropertyValue('--c'));
+  }
+}
+function setTheme(v){
+  THEME=(v==='light')?'light':'dark';
+  document.documentElement.setAttribute('data-theme',THEME);
+  lsSet(THEME_KEY,THEME);
+  const seg=$('segTheme');
+  if(seg)seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===THEME));
+  refreshThemeNow();
+}
+function setPalette(v){
+  const list=$('palList');
+  if(list&&!list.querySelector('[data-p="'+v+'"]'))v=PAL_DEF;
+  PAL=v;
+  document.documentElement.setAttribute('data-accent',PAL);
+  lsSet(PAL_KEY,PAL);
+  if(list)list.querySelectorAll('.pal').forEach(b=>b.classList.toggle('on',b.dataset.p===PAL));
+  refreshThemeNow();
+}
+function setLang(v){
+  LANG=(v==='en')?'en':'zh';
+  lsSet(LANG_KEY,LANG);
+  applyLangStatic();
+  refreshIpHint();
+  refreshThemeNow();
+  const seg=$('segLang');
+  if(seg)seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+  refreshTexts();
+}
+
+const PAL_LIST=['intel','rog','yuki','msi','aorus','nvidia','amd','tuf','razer','nzxt','logi','noctua'];
+let uiSnap=0,uiReady=false;
+function uiEnc(){
+  const p=PAL_LIST.indexOf(PAL);
+  return (p<0?0:p)|(THEME==='dark'?16:0)|(LANG==='en'?32:0);
+}
+function snapshotUi(){uiSnap=uiEnc();}
+function uiApply(v){
+  const p=PAL_LIST[v&15]||PAL_DEF, th=(v&16)?'dark':'light', lg=(v&32)?'en':'zh';
+  if(lg!==LANG)setLang(lg);
+  if(th!==THEME)setTheme(th);
+  if(p!==PAL)setPalette(p);
+}
+function closeSettings(save){
+  if(save!==false)flushUi();
+  $('maskSettings').classList.remove('show');
+}
+function flushUi(){
+  const v=uiEnc();
+  if(v===uiSnap)return;
+  uiSnap=v;
+  api('/api/control',{cmd:'ui',v:v}).catch(()=>{});
+}
+/* 设备状态 → 页面；弹窗打开时跳过 */
+function syncUiFromDevice(j){
+  if(typeof j.ui!=='number')return;
+  if($('maskSettings').classList.contains('show'))return;
+  const dev=j.ui&63;
+  if(!uiReady){
+    uiReady=true;
+    const loc=uiEnc();
+    if(dev===0&&loc!==0){uiSnap=loc;api('/api/control',{cmd:'ui',v:loc}).catch(()=>{});return;}
+  }
+  if(dev!==uiEnc())uiApply(dev);
+  uiSnap=dev;
+}
+
+function refreshTexts(){
+  updateConnChip();
+  if(!ST){$('dashSub').textContent=t('dash.reading');$('dashGrid').innerHTML='<div class="hint">'+t('conn.wait')+'</div>';return;}
+  $('dashSub').textContent=t('dash.sub',{n:ST.fans});
+
+  $('dashGrid').innerHTML='';
+  renderDash();
+  if(DRAFT){render();renderLive();}
+}
+setTheme(THEME);
+setPalette(PAL);
+refreshThemeNow();
+applyLangStatic();
+
+const TEMP_MIN=20,TEMP_MAX=100,TGAP=2,NPTS=7,HIT=26;
+const BI_T=[20,40,60,70,80,90,100];
+const BI_D=[[40,40,65,65,65,95,100],
+            [20,25,40,50,65,85,100],
+            [20,35,55,70,85,95,100],
+            [20,50,70,85,95,100,100],
+            [100,100,100,100,100,100,100]];
+function curvePresetOf(d){
+  for(let k=0;k<BI_D.length;k++){
+    let same=true;
+    for(let i=0;i<NPTS;i++)if(d.t[i]!==BI_T[i]||d.d[i]!==BI_D[k][i]){same=false;break;}
+    if(same)return k;
+  }
+  return -1;
+}
+const PX0=52,PX1=536,PY0=22,PY1=326;
+const t2x=t=>PX0+(t-TEMP_MIN)*(PX1-PX0)/(TEMP_MAX-TEMP_MIN);
+const x2t=x=>TEMP_MIN+(x-PX0)*(TEMP_MAX-TEMP_MIN)/(PX1-PX0);
+const d2y=d=>PY1-d*(PY1-PY0)/100;
+const y2d=y=>(PY1-y)*100/(PY1-PY0);
+function clampV(v,a,b){return v<a?a:v>b?b:v;}
+
+let ST=null;
+let DRAFT=null;
+let cur=0,lastSel=2;
+function ch(i){return ST.ch[i];}
+function modeOf(d){return d.ctrl===1?'manual':'curve';}
+function flatValue(d){return d.manual;}
+
+const NICK_MAXLEN=20;
+function clampName(s,max){
+  let out='',n=0;
+  for(const c of s){if(n>=max)break;out+=c;n++;}
+  return out;
+}
+function clampBytes(s,max){
+  let out='',n=0;
+  for(const c of s){
+    const b=new TextEncoder().encode(c).length;
+    if(n+b>max)break;
+    out+=c;n+=b;
+  }
+  return out;
+}
+
+try{
+  const legacy=localStorage.getItem('toufu.chNames');
+  if(legacy)console.warn('legacy channel names (browser only, not on device):',legacy);
+  localStorage.removeItem('toufu.chNames');
+}catch(e){}
+
+function devName(i){
+  const c=(ST&&ST.ch)?ST.ch[i]:null;
+  return (c&&typeof c.name==='string')?c.name:'';
+}
+function nameOf(i){return devName(i)||(t('card.ch')+' '+(i+1));}
+
+const API_TIMEOUT=8000;
+async function api(url,body){
+  const opt=body
+    ?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}
+    :{cache:'no-store'};
+  const ctl=new AbortController();
+  const tid=setTimeout(()=>ctl.abort(),API_TIMEOUT);
+  opt.signal=ctl.signal;
+  try{
+    const r=await fetch(url,opt);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(tid);}
+}
+let connOk=null, BOOTMODE=false;
+function updateConnChip(){
+  const e=$('connChip');
+  if(!e)return;
+  const err=$('connErr');
+  if(BOOTMODE){e.textContent=t('conn.boot');e.classList.remove('off');e.title='';if(err){err.hidden=true;err.textContent='';}return;}
+  e.textContent=connOk===null?t('conn.ing'):(connOk?t('conn.on'):t('conn.off'));
+  e.classList.toggle('off',connOk===false);
+  /* 断线时把原因挂在顶栏（保留旧数据的同时能看到是超时还是 HTTP 错误） */
+  const msg=(connOk===false&&lastErr)?lastErr:'';
+  e.title=msg;
+  if(err){err.textContent=msg;err.hidden=!msg;}
+}
+function setConn(ok){connOk=ok;updateConnChip();}
+let failStreak=0,lastErr='';
+async function loadStatus(){
+  try{
+    const j=await api('/api/status');
+    failStreak=0;lastErr='';
+    ST=j;setConn(true);
+    sparkPush();
+    if(cur>=j.fans)cur=0;
+
+    const model=j.model||'TOUFU FAN';
+    $('devNameTop').textContent=j.name||model;
+    $('devModelSet').textContent=j.name||model;
+    $('abModel').textContent=model;
+
+    $('abHost').textContent=(j.host||'')+'.local';
+    $('abIp').textContent=j.ip||'—';
+    $('abSn').textContent=j.sn||'—';
+    refreshIpHint();
+    $('dashSub').textContent=t('dash.sub',{n:j.fans});
+    syncUiFromDevice(j);
+    return true;
+  }catch(e){
+
+    lastErr=(e&&e.name==='AbortError')?t('t.timeout'):((e&&e.message)||String(e));
+    if(++failStreak>=2)setConn(false);
+    return false;
+  }
+}
+
+/* 重启后延时重连；ST=null 期间显示"连接中" */
+function reloadAfterReboot(){
+  setTimeout(async()=>{
+    if(await loadStatus())renderDash();
+  },3000);
+}
+function beginReboot(){
+  ST=null;setConn(false);renderDash();
+  reloadAfterReboot();
+}
+
+const OWN_KEY=['own.pc','own.manual','own.failsafe','own.curve'];
+const OWN_CLS=['brand','amber','bad','ok'];
+function ownName(i){return t(OWN_KEY[i]||'own.curve');}
+function srcName(s){return t(['src.onboard','src.remote','src.failsafe'][s]||'src.onboard');}
+/* 风扇状态：正常时整块不显示；异常才给点 + 文案。
+ * 0 正常 / 1 转速丢失 / 2 不报警 / 3 未接风扇，顺序与固件 profile_row_state 一致 */
+const ROW_DOT=['ok','bad','absent','absent'];
+const ROW_KEY=['','st.lost','st.noalarm','st.absent'];
+function rowState(c){
+  const r=(c&&c.row>=0&&c.row<=3)?c.row:0;
+  return {dot:ROW_DOT[r],txt:ROW_KEY[r]?t(ROW_KEY[r]):''};
+}
+
+function fanDuration(rpm){if(rpm<80)return 0;return clampV(Math.round(2000000/rpm),450,4200);}
+function fanSVG(rpm,stopped){
+  const dur=fanDuration(rpm);
+  const style=(!stopped&&dur)?('animation-duration:'+dur+'ms'):'';
+  const cls='fan'+((stopped||!dur)?' stopped':'');
+  const N=6,STEP=360/N,R0=10,R1=36;
+  const pt=(r,a)=>[(50+r*Math.cos(a*Math.PI/180)).toFixed(2),(50-r*Math.sin(a*Math.PI/180)).toFixed(2)].join(' ');
+  let blades='';
+  for(let i=0;i<N;i++){
+    const a0=i*STEP+0.05*STEP, a1=i*STEP+0.88*STEP;
+    blades+='<path class="blade" d="M'+pt(R0,a0)+
+      ' C '+pt(R1*0.72,a0+STEP*0.02)+' '+pt(R1*0.92,a0+STEP*0.10)+' '+pt(R1,a0+STEP*0.20)+
+      ' A'+R1+' '+R1+' 0 0 0 '+pt(R1,a1)+
+      ' C '+pt(R1*0.74,a1-STEP*0.06)+' '+pt(R0*1.9,a1-STEP*0.02)+' '+pt(R0,a1-STEP*0.10)+
+      ' A'+R0+' '+R0+' 0 0 1 '+pt(R0,a0)+' Z"/>';
+  }
+  return '<svg class="'+cls+'" viewBox="0 0 100 100">'+
+    '<circle class="ring" cx="50" cy="50" r="45" fill="none" stroke-width="2.5"/>'+
+    '<g class="blades" '+(style?'style="'+style+'"':'')+'>'+blades+'</g>'+
+    '<circle class="hub" cx="50" cy="50" r="11"/>'+
+    '<circle class="hole" cx="50" cy="50" r="4.5"/></svg>';
+}
+
+/* 卡片结构版本：版本变化时整张重建 */
+const CARD_VER='2';
+function cardEl(g,i){
+  const old=g.children[i];
+  if(old&&old.dataset.ver===CARD_VER)return old;
+  const el=document.createElement('div');
+  if(old)g.replaceChild(el,old);
+  else g.appendChild(el);
+  el.dataset.ver=CARD_VER;
+  el.className='fcard';
+  el.innerHTML=
+    '<div class="fhead"><span class="fanwrap"></span>'+
+      '<div class="ftitle"><span class="chno mono">'+('0'+(i+1)).slice(-2)+'</span>'+
+      '<span class="nick"></span></div><span class="arrow">›</span></div>'+
+    '<div class="ffoot"><span class="st"><i class="dot"></i><em></em></span>'+
+      '<span class="chip own"></span><span class="temp mono">—</span></div>'+
+    '<div class="fmain">'+
+      '<div class="fm"><div class="fm-v mono"><span class="rpmv">0</span></div><div class="fm-k">RPM</div></div>'+
+      '<div class="fm r"><div class="fm-v mono"><span class="dutyv">0</span><span class="pct">%</span></div><div class="fm-k">'+t('card.duty')+'</div></div>'+
+    '</div>'+
+    '<svg class="spark" viewBox="0 0 160 52" preserveAspectRatio="none" aria-hidden="true"></svg>';
+  el.onclick=()=>openDetail(i);
+  return el;
+}
+function renderDash(){
+  const showTemp=(el,v)=>{
+    if(typeof v==='number'&&v>=0){el.textContent=(v/10).toFixed(1)+'°C';el.parentNode.classList.remove('off');}
+    else{el.textContent='--';el.parentNode.classList.add('off');}
+  };
+  showTemp($('tempBoard'),ST&&ST.tb);
+  showTemp($('tempRemote'),ST&&ST.tr);
+  if(!ST){
+    $('dashGrid').innerHTML='<div class="hint">'+t('conn.wait')+
+      (failStreak>=2&&lastErr
+        ? '<br><span style="opacity:.65;font-size:12px">'+lastErr+'　·　'+
+          t('t.try',{url:'<code>http://'+location.hostname+'/t</code>'})+'</span>'
+        : '')+'</div>';
+    return;
+  }
+  /* 断线时页面保留旧数据，但要在看板标题里说明是断开前的数据及原因 */
+  $('dashSub').textContent=(failStreak>=2&&lastErr)
+    ? t('dash.stale',{err:lastErr})
+    : t('dash.sub',{n:ST.fans});
+  const g=$('dashGrid');
+  ST.ch.forEach((c,i)=>{
+    const el=cardEl(g,i);
+    const stopped=(c.row===3)||(c.rpm<60);
+    const fk=(c.row===3?'x':Math.round(c.rpm/25))+'|'+(stopped?1:0);
+    if(el.dataset.fk!==fk){
+      el.querySelector('.fanwrap').innerHTML=fanSVG(c.rpm,stopped);
+      el.dataset.fk=fk;
+    }
+    const nm=devName(i),no=el.querySelector('.chno');
+    no.textContent=('0'+(i+1)).slice(-2);
+    no.classList.toggle('hide',!nm);
+    el.querySelector('.nick').textContent=nm||(t('card.ch')+' '+(i+1));
+    el.querySelector('.rpmv').textContent=c.rpm;
+    el.querySelector('.dutyv').textContent=c.duty;
+    el.querySelector('.temp').textContent=c.t>=0?(c.t/10).toFixed(1)+'°':'—';
+    const rs=rowState(c);
+    const stEl=el.querySelector('.st');
+    el.querySelector('.dot').className='dot '+rs.dot;
+    stEl.querySelector('em').textContent=rs.txt;
+    stEl.classList.toggle('quiet',!rs.txt);
+    const own=el.querySelector('.own');
+    own.className='chip own '+(OWN_CLS[c.own]||'mute');
+    own.textContent=ownName(c.own);
+    drawSpark(el.querySelector('.spark'),SPARKS[i]);
+  });
+  while(g.children.length>ST.ch.length)g.removeChild(g.lastElementChild);
+  sparkMaybeFill();
+}
+
+function buildDraft(i){
+  const c=ch(i);
+  return {ch:i,name:devName(i),ctrl:c.ctrl,
+         src:(c.src===2?0:c.src),srcFixed:(c.src===2),
+         manual:c.manual,fs:c.fs,al:c.al,
+         kick:(typeof c.kick==='number'?c.kick:35),
+         t:c.ct.slice(),d:c.cd.slice(),sel:lastSel,dirty:false};
+}
+function openDetail(i){
+  cur=i;
+  DRAFT=buildDraft(i);
+  $('nameInput').value=devName(i);
+  $('viewDash').style.display='none';
+  $('viewDetail').style.display='block';
+  window.scrollTo(0,0);
+  render();
+  loadHistory(i);
+}
+function refreshDetailIfOpen(){
+  if(!DRAFT||$('viewDetail').style.display!=='block')return;
+  const sel=DRAFT.sel;
+  DRAFT=buildDraft(cur);
+  DRAFT.sel=sel;
+  $('nameInput').value=devName(cur);
+  render();
+}
+async function backDash(){
+  if(DRAFT&&DRAFT.dirty&&!await askWait(t('t.dirty.leave')))return;
+  if(DRAFT)lastSel=DRAFT.sel;
+  $('viewDetail').style.display='none';
+  $('viewDash').style.display='block';
+  window.scrollTo(0,0);renderDash();
+}
+
+function renderLive(){
+  if(!ST)return;
+  const c=ch(cur);
+  if(!c)return;
+
+  const dn=(DRAFT&&DRAFT.ch===cur)?DRAFT.name.trim():'';
+  $('dNick').textContent=dn||nameOf(cur);
+  $('dRpm').textContent=c.rpm;
+  $('dDuty').textContent=c.duty;
+  $('dOwner').innerHTML='<span class="chip '+(OWN_CLS[c.own]||'mute')+'">'+ownName(c.own)+'</span>';
+  $('dSrc').textContent=t('detail.src.s',{s:srcName(c.asrc)});
+  $('curTemp').innerHTML=c.t>=0?(c.t/10).toFixed(1)+'<small>°C</small>'
+    :'<span style="color:var(--ink3);font-size:16px">--</span>';
+}
+
+function curveAt(d,t){
+  if(t<=d.t[0])return d.d[0];
+  if(t>=d.t[NPTS-1])return d.d[NPTS-1];
+  for(let i=0;i<NPTS-1;i++){
+    if(t>=d.t[i]&&t<=d.t[i+1]){
+      const a=d.t[i],b=d.t[i+1];
+      return b===a?d.d[i+1]:Math.round(d.d[i]+(d.d[i+1]-d.d[i])*(t-a)/(b-a));
+    }
+  }
+  return d.d[NPTS-1];
+}
+function setTemp(d,idx,t){
+  const lo=idx>0?d.t[idx-1]+TGAP:TEMP_MIN,hi=idx<NPTS-1?d.t[idx+1]-TGAP:TEMP_MAX;
+  if(lo>hi)return;
+  d.t[idx]=clampV(Math.round(t),lo,hi);
+}
+function setDuty(d,idx,v){
+  const lo=idx>0?d.d[idx-1]:0,hi=idx<NPTS-1?d.d[idx+1]:100;
+  d.d[idx]=clampV(Math.round(v),lo,hi);
+}
+
+function el(tag,a){const e=document.createElementNS(SVGNS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function polyPath(p){return 'M '+p.map(q=>q[0]+' '+q[1]).join(' L ');}
+
+/* ---- 总览卡片 sparkline：窗口约 10 分钟 ---- */
+const SPARK_CAP=300,SPARK_DRAW=40;
+const SPARKS=[];
+const sparkMeta={lastFill:0,filled:false,filling:false,lastConn:null};
+function sparkDownsample(vals,cap){
+  if(vals.length<=cap)return vals;
+  const step=(vals.length-1)/(cap-1),out=[];
+  for(let k=0;k<cap;k++)out.push(vals[Math.round(k*step)]);
+  return out;
+}
+function drawSpark(svg,vals){
+  if(!svg)return;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const W=160,H=52,v=sparkDownsample(vals||[],SPARK_DRAW);
+  if(v.length<2||v.every(x=>x===0)){
+    svg.appendChild(el('line',{class:'sp-flat',x1:0,y1:H-1,x2:W,y2:H-1}));
+    return;
+  }
+  let peak=0;for(const x of v)if(x>peak)peak=x;
+  const top=Math.max(500,Math.ceil(peak/100)*100);
+  const pts=v.map((x,i)=>[(i*W/(v.length-1)).toFixed(1),(H-(Math.min(x,top)/top)*(H-4)).toFixed(1)]);
+  const d=polyPath(pts);
+  svg.appendChild(el('path',{class:'sp-area',d:d+' L '+W+' '+H+' L 0 '+H+' Z'}));
+  svg.appendChild(el('path',{class:'sp-line',d:d}));
+}
+function sparkPush(){
+  if(!ST||!ST.ch)return;
+  ST.ch.forEach((c,i)=>{
+    let a=SPARKS[i];if(!a)a=SPARKS[i]=[];
+    a.push(Math.max(0,Math.round(c.rpm||0)));
+    if(a.length>SPARK_CAP)a.shift();
+  });
+}
+async function sparkBackfill(){
+  if(!ST||!ST.ch||sparkMeta.filling)return;
+  sparkMeta.filling=true;
+  const n=ST.ch.length;
+  for(let i=0;i<n;i++){
+    try{
+      const j=await api('/api/history?i='+i),ms=(j&&j.ms)||2000,r=(j&&j.r)||[];
+      const want=Math.min(r.length,Math.max(2,Math.ceil(10*60*1000/ms)));
+      SPARKS[i]=r.slice(-want).map(x=>Math.max(0,Math.round(x||0))).slice(-SPARK_CAP);
+    }catch(e){}
+    await new Promise(res=>setTimeout(res,150));
+  }
+  sparkMeta.lastFill=Date.now();
+  sparkMeta.filled=true;
+  sparkMeta.filling=false;
+  if($('viewDash')&&$('viewDash').style.display!=='none')renderDash();
+}
+function sparkMaybeFill(){
+  if(!ST||!ST.ch)return;
+  const now=Date.now();
+  const again=(sparkMeta.lastConn===false&&connOk===true);
+  sparkMeta.lastConn=connOk;
+  if(!sparkMeta.filled||now-sparkMeta.lastFill>5*60*1000||again)sparkBackfill();
+}
+
+/* ---- 转速历史：固定 60 分钟窗口，从右往左填 ---- */
+const HWIN_MS=60*60*1000;
+let histLast=0;
+function clockOf(ms){
+  const neg=ms<0, s=Math.round(Math.abs(ms)/1000);
+  return (neg?'-':'')+Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
+}
+function renderHistory(j){
+  const svg=$('hist');if(!svg)return;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const HX0=52,HX1=520,HY0=12,HY1=102;      /* 右边留 40 给温度刻度 */
+  const n=(j&&(j.n|0))||0, r=(j&&j.r)||[], ta=(j&&j.t)||[];
+  const pk=$('histPeak'), tp=$('histTemp'), hs=$('histSrc');
+
+  /* 温度图例：带当前生效的探头名 */
+  if(hs){
+    const c=(ST&&ST.ch)?ST.ch[cur]:null;
+    hs.textContent=c?t('hist.ltemp.src',{s:srcName(c.asrc)}):t('hist.ltemp');
+  }
+  if(!n){
+    pk.textContent='';if(tp)tp.textContent='';
+    const tx=el('text',{class:'hnone',x:(HX0+HX1)/2,y:(HY0+HY1)/2+4,'text-anchor':'middle'});
+    tx.textContent=t('hist.empty');svg.appendChild(tx);
+    return;
+  }
+
+  /* 转速轴：0 → 峰值，向上取整到 500 */
+  let peak=0;
+  for(let i=0;i<n;i++)if(r[i]>peak)peak=r[i];
+  const top=Math.max(500,Math.ceil(peak/500)*500);
+  const yOf=v=>HY1-(Math.min(v,top)/top)*(HY1-HY0);
+
+  let hasT=false,tmin=0,tmax=0,tlo=0,thi=0;
+  for(let i=0;i<n;i++){
+    const v=ta[i];
+    if(v===undefined||v<=-900)continue;      /* -999 = 探头无效 */
+    if(!hasT){tmin=tmax=v;hasT=true;}
+    else{if(v<tmin)tmin=v;if(v>tmax)tmax=v;}
+  }
+  if(hasT){
+    const span=Math.max(50,tmax-tmin);
+    const pad=Math.max(15,Math.round(span*0.12));
+    const mid=(tmin+tmax)/2;
+    tlo=mid-span/2-pad;thi=mid+span/2+pad;
+  }
+  const yT=v=>HY1-((v-tlo)/(thi-tlo))*(HY1-HY0);
+
+  /* 网格 + 左侧转速刻度 */
+  [top,top/2,0].forEach((v,i)=>{
+    const y=yOf(v);
+    svg.appendChild(el('line',{class:'hgl',x1:HX0,y1:y,x2:HX1,y2:y,'stroke-width':1,
+      'stroke-dasharray':i<2?'3 4':'none'}));
+    const lab=el('text',{class:'hax r',x:42,y:y+4,'text-anchor':'end'});
+    lab.textContent=v;svg.appendChild(lab);
+  });
+
+  /* 右侧温度刻度：只标上下两端 */
+  if(hasT){
+    [[thi,HY0],[tlo,HY1]].forEach(([v,y])=>{
+      const lab=el('text',{class:'hax t',x:HX1+6,y:y+4,'text-anchor':'start'});
+      lab.textContent=Math.round(v/10)+'℃';svg.appendChild(lab);
+    });
+  }
+
+  /* x 轴：-60:00 / -30:00 / 0:00 */
+  const slots=Math.max(2,Math.round(HWIN_MS/((j&&j.ms)||2000)));
+  const step=(HX1-HX0)/(slots-1);
+  const xOf=i=>HX1-(n-1-i)*step;
+  [[HX0,'start',-HWIN_MS],[(HX0+HX1)/2,'middle',-HWIN_MS/2],[HX1,'end',0]].forEach(([x,anc,ms])=>{
+    const lab=el('text',{class:'hax',x:x,y:126,'text-anchor':anc});
+    lab.textContent=clockOf(ms);svg.appendChild(lab);
+  });
+
+  /* 转速曲线 + 面积 */
+  const pts=[];
+  for(let i=0;i<n;i++)pts.push([xOf(i),yOf(r[i])]);
+  const d=polyPath(pts);
+  svg.appendChild(el('path',{class:'ha',d:d+' L '+pts[n-1][0]+' '+HY1+' L '+pts[0][0]+' '+HY1+' Z'}));
+
+  /* 温度曲线：虚线，探头无效的点断开成段 */
+  if(hasT){
+    let seg=[];
+    for(let i=0;i<n;i++){
+      const v=ta[i];
+      if(v===undefined||v<=-900){
+        if(seg.length>1)svg.appendChild(el('path',{class:'htl',d:polyPath(seg)}));
+        seg=[];continue;
+      }
+      seg.push([xOf(i),yT(v)]);
+    }
+    if(seg.length>1)svg.appendChild(el('path',{class:'htl',d:polyPath(seg)}));
+  }
+
+  svg.appendChild(el('path',{class:'hl',d:d}));
+  svg.appendChild(el('circle',{class:'hd',cx:pts[n-1][0],cy:pts[n-1][1],r:3.5}));
+
+  pk.textContent=t('hist.peak',{v:peak});
+  if(tp)tp.textContent=hasT?t('hist.temp',{a:Math.round(tmin/10),b:Math.round(tmax/10)}):'';
+}
+async function loadHistory(i){
+  histLast=Date.now();
+  try{renderHistory(await api('/api/history?i='+i));}catch(e){}
+}
+function renderPlot(d){
+  const svg=$('plot');while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const mode=modeOf(d),flat=(mode!=='curve');
+  [[PY0,'100'],[(PY0+PY1)/2,'50'],[PY1,'0']].forEach(([y,lab],i)=>{
+    svg.appendChild(el('line',{class:'gl',x1:PX0,y1:y,x2:PX1,y2:y,'stroke-width':1,'stroke-dasharray':i<2?'3 4':'none'}));
+    const t=el('text',{class:'ax',x:42,y:y+4,'text-anchor':'end','font-size':13});
+    t.textContent=lab;svg.appendChild(t);
+  });
+  [20,40,60,80,100].forEach(v=>{
+    const x=t2x(v);
+    svg.appendChild(el('line',{class:'gl2',x1:x,y1:PY0,x2:x,y2:PY1,'stroke-width':1}));
+    const lab=el('text',{class:'ax',x:x,y:350,'text-anchor':'middle','font-size':13});
+    lab.textContent=v;svg.appendChild(lab);
+  });
+
+  const pts=flat?[[PX0,d2y(flatValue(d))],[PX1,d2y(flatValue(d))]]
+                :d.t.map((t,i)=>[t2x(t),d2y(d.d[i])]);
+  const linePath=polyPath(pts);
+  svg.appendChild(el('path',{class:'area',d:linePath+' L '+pts[pts.length-1][0]+' '+PY1+' L '+pts[0][0]+' '+PY1+' Z'}));
+  svg.appendChild(el('path',{class:'ln',d:linePath,fill:'none','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'}));
+
+  if(!flat&&ST){
+    const lt=ch(cur).t;
+    if(lt>=0){
+      const tt=lt/10;
+      const cx=t2x(clampV(tt,TEMP_MIN,TEMP_MAX)),cy=d2y(curveAt(d,tt));
+      svg.appendChild(el('line',{class:'cur',x1:cx,y1:PY0,x2:cx,y2:PY1,'stroke-width':1.5,
+        'stroke-dasharray':'5 5','stroke-opacity':0.7}));
+      svg.appendChild(el('circle',{class:'curdot',cx:cx,cy:cy,r:5,'stroke-width':2.5}));
+    }
+  }
+
+  const hp=flat?[(PX0+PX1)/2,d2y(flatValue(d))]:pts[d.sel];
+  if(hp){
+    svg.appendChild(el('line',{class:'guide',x1:hp[0],y1:PY0,x2:hp[0],y2:PY1,'stroke-width':1,'stroke-dasharray':'4 5'}));
+    svg.appendChild(el('line',{class:'guide',x1:PX0,y1:hp[1],x2:PX1,y2:hp[1],'stroke-width':1,'stroke-dasharray':'4 5'}));
+  }
+  if(flat){
+    svg.appendChild(el('circle',{class:'halo',cx:hp[0],cy:hp[1],r:16}));
+    svg.appendChild(el('circle',{class:'dot',cx:hp[0],cy:hp[1],r:9,'stroke-width':3}));
+  }else{
+    pts.forEach((p,i)=>{
+      if(i===d.sel){
+        svg.appendChild(el('circle',{class:'halo',cx:p[0],cy:p[1],r:14}));
+        svg.appendChild(el('circle',{class:'dot',cx:p[0],cy:p[1],r:8,'stroke-width':3}));
+      }else{
+        svg.appendChild(el('circle',{class:'dot-sel',cx:p[0],cy:p[1],r:7,'stroke-width':2.5}));
+      }
+    });
+  }
+}
+
+function renderPoint(d){
+  const box=$('plist');
+  if(modeOf(d)==='manual'){
+    $('plistLabel').textContent=t('cfg.mode.manual');
+    box.innerHTML='<span class="pdval">'+d.manual+'%</span>';
+  }else{
+    const idx=d.sel;
+    $('plistLabel').textContent=t('cfg.point');
+    box.innerHTML='<span class="pidx">'+(idx+1)+'</span>'+
+      '<span class="pdval">'+d.t[idx]+'°C → '+d.d[idx]+'%</span>';
+  }
+}
+
+function markDirty(){
+  if(!DRAFT)return;
+  DRAFT.dirty=true;
+  const el=$('dirtyTag');
+  el.textContent=t('cfg.dirty');
+  el.style.color='var(--amber)';
+}
+function render(){
+  if(!ST||!DRAFT)return;
+  renderLive();
+  const d=DRAFT,mode=modeOf(d);
+  $('segCtrl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===d.ctrl));
+  $('segSrc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===d.src));
+  $('tempInputSec').style.display=(mode==='manual')?'none':'block';
+  $('srcHint').textContent=d.srcFixed?t('cfg.src.legacy'):'';
+  $('fsRange').value=d.fs;$('fsVal').textContent=d.fs+'%';
+  $('kickRange').value=d.kick;$('kickVal').textContent=d.kick+'%';
+  $('alarmChk').checked=!!d.al;
+  $('dirtyTag').textContent=d.dirty?t('cfg.dirty'):'';
+  $('dirtyTag').style.color=d.dirty?'var(--amber)':'';
+  $('curvePre').value=String(curvePresetOf(d));   /* 手动拖过点就自动回落到"自定义" */
+  $('curvePre').disabled=(mode==='manual');       /* 固定占空比时曲线不参与输出 */
+  renderPlot(d);renderPoint(d);
+}
+
+let dragging=false;
+function svgPoint(e){
+  const r=$('plot').getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*560,y:(e.clientY-r.top)/r.height*360};
+}
+function pick(d,p){
+  if(modeOf(d)!=='curve')return -1;
+  const pts=d.t.map((t,i)=>[t2x(t),d2y(d.d[i])]);
+  let best=-1,bd=1e9;
+  pts.forEach((pt,i)=>{const dd=Math.hypot(pt[0]-p.x,pt[1]-p.y);if(dd<bd){bd=dd;best=i;}});
+  return bd<=HIT?best:-1;
+}
+const plot=$('plot');
+plot.addEventListener('pointerdown',e=>{
+  if(!DRAFT)return;
+  const p=svgPoint(e);
+  if(modeOf(DRAFT)==='curve'){
+    const h=pick(DRAFT,p);
+    if(h>=0&&h!==DRAFT.sel){DRAFT.sel=h;render();}
+  }
+  dragging=true;plot.setPointerCapture(e.pointerId);
+});
+plot.addEventListener('pointermove',e=>{
+  if(!dragging||!DRAFT)return;
+  const d=DRAFT,p=svgPoint(e);
+  if(modeOf(d)==='curve'){
+    setTemp(d,d.sel,x2t(clampV(p.x,PX0,PX1)));
+    setDuty(d,d.sel,y2d(clampV(p.y,PY0,PY1)));
+  }else{
+    d.manual=clampV(Math.round(y2d(clampV(p.y,PY0,PY1))),0,100);
+  }
+  d.dirty=true;
+  render();
+});
+plot.addEventListener('pointerup',()=>dragging=false);
+plot.addEventListener('pointercancel',()=>dragging=false);
+
+$('segCtrl').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!DRAFT)return;
+  DRAFT.ctrl=+b.dataset.v;DRAFT.dirty=true;render();
+});
+$('curvePre').addEventListener('change',e=>{
+  const k=+e.target.value;
+  if(!DRAFT||k<0){if(DRAFT)render();return;}
+  DRAFT.t=BI_T.slice();
+  DRAFT.d=BI_D[k].slice();
+  DRAFT.dirty=true;
+  render();
+});
+$('segSrc').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!DRAFT)return;
+  DRAFT.src=+b.dataset.v;DRAFT.dirty=true;render();
+});
+$('alarmChk').addEventListener('change',()=>{
+  if(!DRAFT)return;DRAFT.al=$('alarmChk').checked?1:0;DRAFT.dirty=true;render();
+});
+$('btnBack').onclick=backDash;
+
+$('fsRange').addEventListener('input',()=>{
+  if(!DRAFT)return;
+  DRAFT.fs=clampV(+$('fsRange').value,0,100);
+  $('fsVal').textContent=DRAFT.fs+'%';
+  markDirty();
+});
+
+$('kickRange').addEventListener('input',()=>{
+  if(!DRAFT)return;
+  DRAFT.kick=clampV(+$('kickRange').value,0,60);
+  $('kickVal').textContent=DRAFT.kick+'%';
+  markDirty();
+});
+
+let nameComposing=false;
+function applyNameInput(){
+  const v=clampName($('nameInput').value.replace(/[\r\n\t]/g,' '),NICK_MAXLEN);
+  if($('nameInput').value!==v)$('nameInput').value=v;
+  if(!DRAFT)return;
+  if(DRAFT.name!==v){DRAFT.name=v;markDirty();}
+  $('dNick').textContent=v.trim()||(t('card.ch')+' '+(cur+1));
+}
+$('nameInput').addEventListener('compositionstart',()=>{nameComposing=true;});
+$('nameInput').addEventListener('compositionend',()=>{nameComposing=false;applyNameInput();});
+$('nameInput').addEventListener('input',()=>{if(!nameComposing)applyNameInput();});
+
+async function saveDraft(){
+  if(!DRAFT)return;
+  const d=DRAFT;
+  const btn=$('btnSave');btn.disabled=true;btn.textContent=t('cfg.saving');
+  try{
+    const r=await api('/api/save',{ch:d.ch,name:(d.name||'').trim(),ctrl:d.ctrl,src:d.src,
+      manual:d.manual,fs:d.fs,alarm:d.al,kick:d.kick,t:d.t,d:d.d});
+    if(!r||!r.ok){toast(t('t.savefail'),'bad');return;}
+
+    const seq0=(typeof r.seq==='number')?r.seq:0;
+    let ok=false;
+
+    for(let i=0;i<12;i++){
+      await new Promise(s=>setTimeout(s,250));
+      if(!await loadStatus())continue;
+      if(ST.seq>seq0){ok=true;break;}
+      if(ST.sok<0)break;
+    }
+    if(!ok){toast(t('t.flashfail'),'bad');return;}
+
+    d.dirty=false;
+    toast(t('t.saved'));
+    if(ST){
+      const sel=d.sel;
+      DRAFT=buildDraft(d.ch);
+      DRAFT.sel=sel;
+      if(typeof DRAFT.kick!=='number')DRAFT.kick=d.kick;  /* 设备未上报 kick 时沿用本次编辑值 */
+    }
+    render();
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+  finally{btn.disabled=false;btn.textContent=t('cfg.save');}
+}
+$('btnSave').onclick=saveDraft;
+
+let targets=new Set();
+function otherWays(){return Array.from({length:ST?ST.fans:0},(_,i)=>i).filter(i=>i!==cur);}
+function renderWays(){
+  const g=$('chkWays');g.innerHTML='';
+  if(!ST)return;
+  for(let i=0;i<ST.fans;i++){
+    if(i===cur)continue;
+    const d=document.createElement('div');
+    d.className='chk'+(targets.has(i)?' on':'');d.textContent=(i+1);
+    d.onclick=()=>{targets.has(i)?targets.delete(i):targets.add(i);renderWays();};
+    g.appendChild(d);
+  }
+  const all=otherWays(),n=all.length,cnt=all.filter(i=>targets.has(i)).length;
+  const box=$('chkAll');box.checked=n>0&&cnt===n;box.indeterminate=cnt>0&&cnt<n;
+}
+$('chkAll').addEventListener('change',()=>{
+  if($('chkAll').checked)otherWays().forEach(i=>targets.add(i));
+  else targets.clear();
+  renderWays();
+});
+$('btnCopy').onclick=async()=>{
+  if(!DRAFT)return;
+  if(DRAFT.dirty&&!await askWait(t('t.dirty.copy')))return;
+  targets=new Set();
+  renderWays();$('mask').classList.add('show');
+};
+$('btnCopyCancel').onclick=()=>$('mask').classList.remove('show');
+$('btnCopyOk').onclick=async()=>{
+  if(!targets.size){toast(t('t.copy.pick'));return;}
+
+  let mask=0;
+  if($('optCurve').checked)mask|=1;
+  if($('optSrc').checked)mask|=2;
+  if($('optAlarm').checked)mask|=4;
+  if($('optKick').checked)mask|=8;
+  try{
+    const r=await api('/api/control',{cmd:'copy',src:cur,mask:mask,dst:[...targets]});
+    $('mask').classList.remove('show');
+    toast(r.msg==='copied'?t('t.copy.done'):t('t.copy.partial'));
+    await loadStatus();renderDash();
+  }catch(e){toast(t('t.copy.fail'),'bad');}
+};
+
+/* 把设备名刷进设置卡片；默认名显示为空 */
+function syncDevName(){
+  const m=(ST&&ST.model)||'TOUFU FAN';
+  const n=(ST&&ST.name)||m;
+  $('devNameInput').placeholder=m;
+  $('devNameInput').value=(n===m)?'':n;
+}
+
+function syncSettingsUi(){
+  syncDevName();
+  $('ledChk').checked=(ST&&typeof ST.led==='number')?!!ST.led:true;
+  const mscMode=(ST&&typeof ST.msc==='number')?ST.msc:1;
+  $('segMsc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===mscMode));
+  $('ipInput').value=(ST&&ST.ipnet3)?ST.ipnet3:'';
+  refreshIpHint();
+}
+
+$('btnSettings').onclick=()=>{
+
+  syncSettingsUi();
+
+  $('segLang').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+  $('segTheme').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===THEME));
+  setPalette(PAL);
+  snapshotUi();            /* 关卡片时与快照比较，没变就不写 Flash */
+  $('rowTheme').classList.remove('open');
+  $('rowAbout').classList.remove('open');
+
+  if($('presetFold').classList.contains('open'))loadPresets();
+  $('maskSettings').classList.add('show');
+};
+$('btnSetClose').onclick=()=>closeSettings();
+
+$('btnThemeHead').onclick=()=>$('rowTheme').classList.toggle('open');
+$('btnAboutHead').onclick=()=>{
+  const open=$('rowAbout').classList.toggle('open');
+  $('btnAboutHead').setAttribute('aria-expanded',open?'true':'false');
+};
+$('segLang').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  setLang(b.dataset.v);
+});
+$('segTheme').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  setTheme(b.dataset.v);
+});
+$('palList').addEventListener('click',e=>{
+  const b=e.target.closest('.pal');if(!b)return;
+  setPalette(b.dataset.p);
+});
+
+$('btnSetName').onclick=async()=>{
+  const btn=$('btnSetName');
+  const model=(ST&&ST.model)||'TOUFU FAN';
+  const v=clampName(String($('devNameInput').value||'').replace(/[\r\n\t]/g,' ').trim(),NICK_MAXLEN);
+  const name=v||model;
+  btn.disabled=true;
+  try{
+    await api('/api/control',{cmd:'name',name:name});
+    toast(t('t.saved'));
+    await loadStatus();
+    syncDevName();
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+  finally{btn.disabled=false;}
+};
+
+$('ledChk').addEventListener('change',async()=>{
+  const on=$('ledChk').checked?1:0;
+  try{
+    await api('/api/control',{cmd:'led',v:on});
+    toast(on?t('t.led.on'):t('t.led.off'));
+  }catch(e){
+    toast(t('t.savefail.e',{e:e.message}),'bad');
+    $('ledChk').checked=!$('ledChk').checked;
+  }
+});
+
+$('segMsc').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const m=+b.dataset.v;
+  const prev=(ST&&typeof ST.msc==='number')?ST.msc:1;
+  if(m===prev)return;
+  try{
+    await api('/api/control',{cmd:'msc',v:m});
+    toast(t('t.reboot.ing'));
+    closeSettings();
+    beginReboot();
+  }catch(err){
+    toast(t('t.savefail.e',{e:err.message}),'bad');
+    $('segMsc').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v===prev));
+  }
+});
+
+$('btnDl').onclick=()=>{ location.href='/download'; };
+
+$('btnSetIp').onclick=async()=>{
+  const raw=$('ipInput').value.trim();
+  const x=(raw==='')?0:Number(raw);
+  if(!Number.isInteger(x)||x<0||x>229||(x>0&&x<100)){toast(t('t.ip.bad'),'bad');return;}
+  const msg=x===0?t('t.ip.auto'):t('t.ip.confirm',{x:x});
+  if(!await askWait(msg))return;
+  try{
+    await api('/api/control',{cmd:'ip',v:x});
+    toast(t('t.ip.ing'));
+    closeSettings();
+    ST=null;setConn(false);renderDash();
+
+    if(x!==0){
+      const url='http://192.168.'+x+'.1/';
+      setTimeout(()=>{toast(t('t.try',{url:url}));},3500);
+    }else{
+      reloadAfterReboot();
+    }
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+};
+
+$('btnReboot').onclick=async()=>{
+  if(!await askWait(t('t.reboot.confirm'),t('set.reboot.b')))return;
+  closeSettings();
+  try{await api('/api/control',{cmd:'reboot'});}catch(e){}
+  toast(t('t.reboot.ing'));
+  beginReboot();
+};
+
+/* 进入刷机模式：设备变成 RP2350 磁盘，本页不再重连 */
+async function enterBootsel(){
+  if(!await askWait(t('t.boot.confirm'),t('set.boot.b')))return;
+  closeSettings();
+  try{await api('/api/control',{cmd:'bootsel'});}catch(e){}
+  BOOTMODE=true;ST=null;setConn(false);renderDash();
+  toast(t('t.boot.ing'),'ok',20000);
+}
+$('btnBoot').onclick=enterBootsel;
+
+const CFG_PRESET_BYTES=200;
+const PRESET_NAME_BYTES=31;
+function cfgPresets(txt){
+  try{
+    const bin=atob(txt.trim().replace(/^TFC1:/,'').replace(/\s+/g,''));
+    const len=bin.charCodeAt(6)|(bin.charCodeAt(7)<<8);
+    if(!(len>=8&&len<=2048))return [];
+    let off=8+len;
+    const pn=bin.charCodeAt(off++);
+    if(!(pn>=0&&pn<=5))return [];
+    const out=[];
+    for(let i=0;i<pn;i++){
+      const slot=bin.charCodeAt(off++);
+      const nl=bin.charCodeAt(off++);
+      /* 名字 0..31 字节，且要放得下名字 + 预设体 */
+      if(!(slot>=5&&slot<=9)||!(nl>=0&&nl<=PRESET_NAME_BYTES))return [];
+      if(off+nl+CFG_PRESET_BYTES>bin.length)return [];
+      const bytes=new Uint8Array(nl);
+      for(let j=0;j<nl;j++)bytes[j]=bin.charCodeAt(off+j);
+      const name=new TextDecoder().decode(bytes);
+      off+=nl+CFG_PRESET_BYTES;
+      out.push({slot:slot,name:name});
+    }
+    return out;
+  }catch(e){return [];}
+}
+
+let pickResolve=null;
+function pickPresets(list){
+  return new Promise(res=>{
+    pickResolve=res;
+    const box=$('pickList');box.innerHTML='';
+    list.forEach((it,i)=>{
+      const row=document.createElement('label');row.className='pickrow';
+      const ck=document.createElement('input');ck.type='checkbox';ck.checked=true;ck.dataset.i=i;
+      const nm=document.createElement('span');nm.className='pname';
+      nm.textContent=it.name||t('t.preset.unnamed');
+      const ar=document.createElement('span');ar.className='parrow';ar.textContent='→';
+      const sel=document.createElement('select');sel.className='sel';sel.dataset.i=i;
+      for(let s=5;s<10;s++){
+        const o=document.createElement('option');
+        o.value=s;o.textContent=t('t.cfg.slot',{n:s+1});
+        if(s===it.slot)o.selected=true;
+        sel.appendChild(o);
+      }
+      row.append(ck,nm,ar,sel);
+      box.appendChild(row);
+    });
+    $('maskPick').classList.add('show');
+  });
+}
+$('pickNo').onclick=()=>{
+  $('maskPick').classList.remove('show');
+  const f=pickResolve;pickResolve=null;if(f)f(null);
+};
+$('pickYes').onclick=()=>{
+  const picks=[],used=new Set();
+  let dup=false;
+  $('pickList').querySelectorAll('.pickrow').forEach(row=>{
+    const ck=row.querySelector('input'),sel=row.querySelector('select');
+    if(!ck.checked)return;
+    const dst=+sel.value;
+    if(used.has(dst)){dup=true;return;}
+    used.add(dst);
+    picks.push({src:+ck.dataset.i,dst:dst});
+  });
+  if(dup){toast(t('t.cfg.pick.dup'));return;}
+  $('maskPick').classList.remove('show');
+  const f=pickResolve;pickResolve=null;if(f)f(picks);
+};
+
+$('btnCfgExport').onclick=async()=>{
+  try{
+    const withP=$('cfgWithP').checked;
+    const ctl=new AbortController();
+    const tid=setTimeout(()=>ctl.abort(),API_TIMEOUT);
+    let r, txt;
+    try{
+      r=await fetch('/api/config'+(withP?'?p=1':''),{cache:'no-store',signal:ctl.signal});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      txt=await r.text();
+    }finally{clearTimeout(tid);}
+    if(!txt.startsWith('TFC1:'))throw new Error('bad data');
+    const blob=new Blob([txt],{type:'text/plain'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    const d=new Date(), p=n=>String(n).padStart(2,'0');
+    a.download='toufu-fan-'+(ST&&ST.sn?ST.sn:'cfg')+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.cfg';
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},0);
+    toast(t('t.cfg.exported'));
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+};
+
+async function cfgUpload(txt){
+  const ctl=new AbortController();
+  const tid=setTimeout(()=>ctl.abort(),API_TIMEOUT);
+  let r;
+  try{
+    r=await fetch('/api/config',
+      {method:'POST',headers:{'Content-Type':'text/plain'},body:txt,signal:ctl.signal});
+  }finally{clearTimeout(tid);}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+
+$('btnCfgImport').onclick=()=>$('cfgFile').click();
+$('cfgFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!f)return;
+  try{
+    const txt=await f.text();
+    if(!await askWait(t('t.cfg.import.confirm')))return;
+
+    const list=cfgPresets(txt);
+    let picks=[];
+    if(list.length){
+      const r=await pickPresets(list);
+      if(!r)return;
+      picks=r;
+    }
+
+    const j=await cfgUpload(txt);   /* 整份覆盖本机设置 */
+    if(!j.ok){toast(t('t.cfg.import.bad'),'bad');return;}
+
+    /* 再按用户选择逐条写预设，一次一个请求 */
+    let wrote=0;
+    for(const p of picks){
+      const r=await api('/api/control',{cmd:'preset_import',v:p.src,w:p.dst});
+      if(r&&r.ok)wrote++;
+    }
+    toast(picks.length?t('t.cfg.import.okp',{n:wrote}):t('t.cfg.import.ok'));
+    await loadStatus();renderDash();refreshDetailIfOpen();
+    syncSettingsUi();
+    if(picks.length)setTimeout(()=>loadPresets(),600);   /* 扇区擦写完再刷新列表 */
+    if(ST&&typeof ST.ui==='number'){uiApply(ST.ui&63);uiSnap=ST.ui&63;}
+    if(j.changed){
+      toast(t('t.cfg.reboot'));
+      reloadAfterReboot();
+    }
+  }catch(err){toast(t('t.savefail.e',{e:err.message}),'bad');}
+});
+
+$('presetHead').onclick=()=>{
+  const fold=$('presetFold');
+  const open=!fold.classList.contains('open');
+  fold.classList.toggle('open',open);
+  $('presetHead').setAttribute('aria-expanded',open?'true':'false');
+  const chev=$('presetHead').querySelector('.chev');
+  chev.dataset.i18n=open?'set.preset.less':'set.preset.more';
+  chev.textContent=t(chev.dataset.i18n);
+  if(open)loadPresets();
+};
+
+const PRESET_BI=['pre.def','pre.silent','pre.bal','pre.perf','pre.full'];
+async function loadPresets(){
+  try{
+    const j=await api('/api/presets');
+    if(!j||!Array.isArray(j.p))return;
+    const box=$('presetList');
+    box.innerHTML='';
+    const mk=(label,cls,fn)=>{
+      const b=document.createElement('button');
+      b.className='btn '+cls+' sm';b.textContent=t(label);
+      b.onclick=fn;return b;
+    };
+    for(const s of j.p){
+      const i=s.i;
+      const row=document.createElement('div');
+      row.className='prow'+(s.u?'':' empty');
+      const idx=document.createElement('span');
+      idx.className='pn';idx.textContent=(i+1)+'.';
+      row.appendChild(idx);
+      if(s.b){
+        const nm=document.createElement('span');
+        nm.className='pname';
+        nm.textContent=t(PRESET_BI[i]||s.n);
+        row.appendChild(nm);
+        row.appendChild(mk('set.preset.load','ghost',()=>loadPreset(i,true,nm.textContent,true)));
+      }else{
+        const inp=document.createElement('input');
+        inp.className='txt '+(s.u?'pset':'pnone');
+        inp.type='text';inp.maxLength=PRESET_NAME_BYTES;
+        inp.placeholder=s.u?'':t('set.preset.empty');
+        inp.value=s.u?(s.n||''):'';
+        row.appendChild(inp);
+        row.appendChild(mk('set.preset.save','ghost',()=>savePreset(i,inp.value)));
+        if(s.u){
+          row.appendChild(mk('set.preset.load','ghost',()=>loadPreset(i,true,s.n)));
+          row.appendChild(mk('set.preset.del','danger',()=>delPreset(i,true)));
+        }
+      }
+      box.appendChild(row);
+    }
+  }catch(e){}
+}
+async function savePreset(i,name){
+  try{
+    const nm=clampBytes((name||'').trim(),PRESET_NAME_BYTES);
+    const r=await api('/api/control',{cmd:'preset_save',v:i,name:nm});
+    if(!r.ok)throw new Error('save');
+    toast(t('t.preset.saved',{n:i+1}));
+    await loadPresets();
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+}
+let askCb=null,askNoCb=null;
+function ask(title,msg,okLabel,cb,onNo){
+  $('askTitle').textContent=title;
+  $('askMsg').textContent=msg;
+  $('askYes').textContent=okLabel||t('btn.ok');
+  askCb=cb;askNoCb=onNo||null;
+  $('maskAsk').classList.add('show');
+}
+/* Promise 版确认框 */
+function askWait(msg,okLabel){
+  return new Promise(r=>ask(t('ask.title'),msg,okLabel||t('btn.ok'),()=>r(true),()=>r(false)));
+}
+$('askNo').onclick=()=>{
+  const f=askNoCb;askCb=null;askNoCb=null;
+  $('maskAsk').classList.remove('show');if(f)f();
+};
+$('askYes').onclick=()=>{
+  const f=askCb;askCb=null;askNoCb=null;
+  $('maskAsk').classList.remove('show');if(f)f();
+};
+
+async function loadPreset(i,used,label,builtin){
+  if(!used){toast(t('t.preset.bad',{n:i+1}),'bad');return;}
+  const nm=label||(i+1), nch=(ST&&ST.fans)||10;
+  ask(t('pre.ask.title'),
+      t(builtin?'t.pre.load.confirm':'t.preset.load.confirm',{n:nm,nch:nch}),
+      t('set.preset.load'),
+      ()=>doLoadPreset(i,builtin,nm,nch));
+}
+async function doLoadPreset(i,builtin,nm,nch){
+  try{
+    const r=await api('/api/control',{cmd:'preset_load',v:i});
+    if(!r.ok)throw new Error('load');
+    toast(t(builtin?'t.pre.loaded':'t.preset.loaded',{n:nm,nch:nch}));
+    closeSettings(false);          /* 预设不含界面偏好；关卡片时别再写回旧快照 */
+    await loadStatus();renderDash();refreshDetailIfOpen();
+    if(r.changed){
+      toast(t('t.cfg.reboot'));
+      reloadAfterReboot();
+    }
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+}
+async function delPreset(i,used){
+  if(!used){toast(t('t.preset.bad',{n:i+1}),'bad');return;}
+  if(!await askWait(t('t.preset.del.confirm',{n:i+1}),t('set.preset.del')))return;
+  try{
+    await api('/api/control',{cmd:'preset_del',v:i});
+    toast(t('t.preset.deleted',{n:i+1}));
+    await loadPresets();
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+}
+
+$('btnFactory').onclick=async()=>{
+  if(!await askWait(t('t.factory.confirm'),t('set.factory.b')))return;
+  try{
+    await api('/api/control',{cmd:'reset'});
+    toast(t('t.factory.ing'));
+    closeSettings(false);          /* 出厂值已把界面偏好清回默认，不写回旧值 */
+    await loadStatus();renderDash();refreshDetailIfOpen();
+    syncSettingsUi();              /* 名字/IP/心跳灯/U 盘模式都被清回出厂值了 */
+  }catch(e){toast(t('t.savefail.e',{e:e.message}),'bad');}
+};
+
+let toastT;
+/* kind==='bad' 为失败样式 */
+function toast(msg,kind,ms){
+  const el=$('toast');
+  el.textContent=msg;
+  el.classList.toggle('bad',kind==='bad');
+  el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms||1900);
+}
+
+const FAV_KEY='toufu.fav';
+if(lsGet(FAV_KEY,'')!=='1'){
+  $('favUrl').textContent='http://'+location.host+'/';
+  $('favBar').classList.add('show');
+  $('favOk').onclick=()=>{lsSet(FAV_KEY,'1');$('favBar').classList.remove('show');};
+}
+
+let ticking=false;
+async function tick(){
+  if(ticking)return;
+  ticking=true;
+  try{
+    const ok=await loadStatus();
+
+    if(!ok){if($('viewDetail').style.display==='none')renderDash();return;}
+    if($('viewDetail').style.display==='none')renderDash();
+    else{
+      renderLive();
+      if(DRAFT)renderPlot(DRAFT);
+      if(Date.now()-histLast>1900)loadHistory(cur);
+    }
+  }catch(e){
+    /* 单轮异常不中断轮询 */
+    if(window.console&&console.warn)console.warn('tick:',e);
+  }finally{ticking=false;}
+}
+(async()=>{
+  try{
+    for(let i=0;i<12;i++){
+      if(await loadStatus()){renderDash();break;}
+      if($('viewDetail').style.display==='none')renderDash();
+      await new Promise(r=>setTimeout(r,300));
+    }
+  }catch(e){
+    if(window.console&&console.warn)console.warn('init:',e);
+  }
+  /* 初始化后启动轮询链 */
+  const loop=async()=>{
+    if(BOOTMODE)return;              /* 已进入刷机模式，不再轮询 */
+    try{await tick();}catch(e){}
+    setTimeout(loop,2000);
+  };
+  setTimeout(loop,2000);
+})();
+</script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:99;background:var(--panel);color:var(--ink2);
+  border:1px solid var(--line);border-radius:5px;padding:6px 12px;font:11.5px/1.4 system-ui,sans-serif;
+  box-shadow:0 4px 16px rgba(0,0,0,.10)">演示数据 · 未连接真实设备</div>
+</body>
+</html>

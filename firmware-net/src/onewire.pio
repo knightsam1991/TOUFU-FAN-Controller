@@ -1,0 +1,62 @@
+; SPDX-License-Identifier: MIT
+; 1-Wire (DS18B20 / GX1832D) 位引擎 —— 每路总线 1 个 state machine，SM 时钟 1 MHz（1 cycle = 1 us）。
+;
+; 引脚按开漏使用：OUT 锁存器保持 0，pindirs=1 拉低、pindirs=0 释放（外部 4.7k 上拉）。
+; 三个入口由软件按步骤启动（每次只跑一个操作，结束停在 end 自循环，由软件关闭 SM 和读 FIFO）：
+;   write : 从 TX FIFO 取 8 位（autopull，阈值 8，LSB 先），write-1 低 8 us、write-0 低 62 us，
+;           时隙分别 63 us / 117 us（都在 DS18B20 的 60..120 us 窗口内）
+;   read  : 读 8 位，拉低 3 us 后释放，下降沿后约 12 us 采样，autopush（阈值 8）把字节推入 RX FIFO，
+;           时隙 68 us
+;   reset : 低 481 us，释放后在约 64 us 采样 presence（DS18B20 保证低窗口 60..75 us），
+;           autopush（阈值 1）推入 1 位采样值；复位全程约 547 us，其余时隙由软件等到 960 us
+; 程序恰好 32 条指令（占满一个 PIO block 的程序区），warp 到 end 自循环，不会跑飞。
+; 软件配置的 shift 参数见 onewire.c（reset 用阈值 1，write 用 autopull 阈值 8，read 用 autopush 阈值 8）。
+
+.pio_version 0
+
+.program onewire
+
+public write:
+    set y, 7
+write_bit:
+    out x, 1                ; LSB first
+    set pindirs, 1          ; 拉低
+    jmp !x write_zero
+    nop [4]                 ; write-1：低约 8 us
+    jmp write_release
+write_zero:
+    nop [29]                ; write-0：低约 62 us
+    nop [29]
+write_release:
+    set pindirs, 0
+    nop [29]                ; 释放后公共尾巴 51 us
+    nop [20]
+    jmp y-- write_bit
+    jmp end
+
+public read:
+    set y, 7
+read_bit:
+    set pindirs, 1          ; 拉低
+    nop [1]                 ; 低 3 us
+    set pindirs, 0
+    nop [6]                 ; 释放后等 7 us（下降沿后约 12 us 采样）
+    in pins, 1
+    nop [29]                ; 时隙凑到 68 us
+    nop [23]
+    jmp y-- read_bit
+    jmp end
+
+public reset:
+    set pindirs, 1          ; 拉低
+    set x, 14
+reset_low:
+    nop [29]                ; 30 us
+    jmp x-- reset_low       ; 15 次共 479 us -> 低电平 481 us
+    set pindirs, 0          ; 释放
+    nop [31]                ; 32 us
+    nop [31]                ; 32 us（释放后约 64 us 采样 presence）
+    in pins, 1
+
+public end:
+    jmp end

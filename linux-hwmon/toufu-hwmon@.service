@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=TouFu Fan controller hwmon bridge on %I
+BindsTo=dev-%i.device
+After=dev-%i.device
+# 模块没就绪时 ldattach 会立刻失败，限一下重试次数，避免日志被刷屏
+StartLimitIntervalSec=60
+StartLimitBurst=20
+
+[Service]
+Type=simple
+ExecStartPre=/sbin/modprobe toufu_hwmon
+ExecStart=/usr/local/bin/toufu-ldattach /dev/%i
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

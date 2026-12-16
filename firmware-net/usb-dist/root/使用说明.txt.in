@@ -1,0 +1,29 @@
+TOUFU FAN 控制器
+
+【打开控制页】
+  双击「打开控制页.html」，浏览器会自动跳到控制页。
+  英文版是同一目录的「Open-Control-Page.html」。
+  Windows / macOS / Linux 三个系统都支持这种方式。
+
+  页面地址：
+    IP：     http://{{IP}}
+    域名：   http://{{HOST}}
+    mDNS：   http://{{HOST}}.local（需 avahi 或 nss-mdns）
+
+【本盘内容】
+  打开控制页.html        中文控制页入口
+  Open-Control-Page.html 英文控制页入口
+  使用说明.txt           本说明
+  README-EN.txt          英文说明
+  Windows插件\           FanControl 插件
+  Linux驱动\             Linux 驱动（安装见该文件夹内的使用说明）
+
+【这个盘会消失】
+  默认是「单次」：打开控制页后本盘自动隐藏。需要再拿安装包时：
+    · 网页 → 设置 → U盘地址卡 → 永久，重启后一直显示；
+    · 或 网页 → 设置 → 安装包 → 下载（zip，含插件与驱动）。
+
+【页面打不开】
+  先看网口：ip -br link（形如 enx02xxxx 或 wwan0）。
+  网口被标成 wwan0，说明 ModemManager 把本设备当成 4G 模块接管了，
+  进「Linux驱动」文件夹执行 sudo bash linux-setup.sh 后拔插一次即可。

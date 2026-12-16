@@ -1,0 +1,38 @@
+TOUFU FAN 控制器 —— Linux 使用说明
+
+【安装】（需要内核 5.15 及以上）
+  1. 打开终端，进入本文件夹，例如：
+       cd /media/$USER/TFC-XXXX/Linux驱动
+  2. 执行：
+       sudo bash install.sh
+     脚本会自动安装依赖、编译并加载驱动。装完就能用，不用拔插 USB，
+     也不用重启。
+  3. 确认：
+       sensors
+     能看到 TFC-XXXX 和各路风扇转速、BRT / RMT 温度即可。
+
+【使用】
+  · CoolerControl 会自动发现本设备，在界面里直接给每路风扇设曲线或手动转速。
+  · 选 Manual / 曲线 → 这路风扇由电脑接管；改回 Unmanaged → 交还设备，
+    按设备自带的自动曲线运行。
+  · 设备名 TFC-XXXX，后四位是序列号。
+  · 温度：BRT 是板载探头，RMT 是外接探头。没接探头时该路显示 0，不会报警。
+
+【接了两台以上】
+  · 每台都有自己的名字，可以同时使用、各自控制。
+  · 如果 CoolerControl 里某台的曲线跑到了另一台，在设备列表里重新选一次
+    该设备即可。
+
+【更新与卸载】
+  · 换过内核或驱动有新版： sudo bash update.sh
+  · 完全卸载： sudo bash uninstall.sh
+  · 只装网口兼容规则（避免网口被当成 4G 模块，导致控制页打不开）：
+       sudo bash linux-setup.sh
+
+【常见问题】
+  · 提示缺少内核头文件：按提示装好后重跑 install.sh；
+  · 开了 Secure Boot：需要给驱动签名，脚本会给出提示；
+  · 装完看不到设备：拔插一次 USB 即可；
+  · 控制页打不开：看根目录「使用说明.txt」里的说明。
+
+English version: README-EN.txt

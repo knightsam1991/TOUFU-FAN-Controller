@@ -1,0 +1,27 @@
+# 仓库内统一 LF：Windows 上编辑器很容易把源码存成 CRLF，
+# 一旦混用，diff 会整文件飘红、shell 脚本还会因 CR 报 "bad interpreter"。
+* text=auto eol=lf
+
+# PowerShell 脚本保留 CRLF（老版本 PS 对 LF 的处理不稳）
+*.ps1 text eol=crlf
+
+# 二进制：不要做任何换行转换
+*.dll   binary
+*.uf2   binary
+*.elf   binary
+*.bin   binary
+*.hex   binary
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.gif   binary
+# 硬件工程与三维模型：二进制/大文件，不做换行转换
+*.PcbDoc binary
+*.schdoc binary
+*.PrjPcb binary
+*.PrjPcbStructure binary
+*.schdocPreview binary
+*.Zip    binary
+*.step   binary
+*.STEP   binary
+*.zip    binary

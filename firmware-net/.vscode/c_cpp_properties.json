@@ -1,0 +1,38 @@
+{
+  "configurations": [
+    {
+      "name": "TOUFU-FAN (Pico SDK 2.3.1 / RP2354A)",
+      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "compilerPath": "${env:USERPROFILE}/.pico-sdk/toolchain/15_2_Rel1/bin/arm-none-eabi-gcc.exe",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "gcc-arm",
+      "includePath": [
+        "${workspaceFolder}/src",
+        "${workspaceFolder}/src/net",
+        "${workspaceFolder}/build",
+        "${workspaceFolder}/build/generated/pico_base",
+        "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1/lib/tinyusb/src",
+        "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/class/net",
+        "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1/lib/lwip/src/include",
+        "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1/src/common/pico_base_headers/include",
+        "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1/src/boards/include"
+      ],
+      "defines": [
+        "PICO_BOARD=toufu_rp2354a",
+        "PICO_ON_DEVICE=1",
+        "PICO_RP2350=1"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}/src",
+          "${workspaceFolder}/build",
+          "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1/src",
+          "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1/lib"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      }
+    }
+  ],
+  "version": 4
+}

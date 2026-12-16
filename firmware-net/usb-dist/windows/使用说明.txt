@@ -1,0 +1,21 @@
+TOUFU FAN 控制器 —— Windows 使用说明
+
+【安装】
+  1. 关闭 FanControl。
+  2. 把 FanControl.TouFuFanController.dll 复制到 FanControl 安装目录下的
+     Plugins 文件夹（没有就自己新建一个）。
+     常见位置：C:\Program Files (x86)\FanControl\Plugins\
+  3. 重新打开 FanControl，传感器列表里勾选 TFC-XXXX 下的风扇和温度。
+
+【使用】
+  · 每个风扇通道在 FanControl 里是一个独立的控制项，可以单独启用；
+  · 启用并配置曲线 → 该通道由电脑接管，控制页显示「PC 接管」；
+  · 取消启用 → 控制权交还设备，风扇回到板载自动曲线；
+  · 温度传感器 BRT 是板载探头，RMT 是外接探头。
+
+【注意】
+  · 插件按设备序列号识别，插多台可以同时使用，互不干扰；
+  · 同一路风扇不要同时用 FanControl 和网页/其他软件控制；
+  · 设备换个 USB 口后无需重新配置，插件会自动找到它。
+
+English version: README-EN.txt
