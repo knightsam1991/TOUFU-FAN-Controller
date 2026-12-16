@@ -1,0 +1,11 @@
+Output: Test Point Report
+Type  : Test Points
+From  : Variant [[No Variations]] of Project [Free Documents]
+   Generated File[Assembly Testpoint Report for TOUFU_FAN_NET.csv]
+   Generated File[Assembly Testpoint Report for TOUFU_FAN_NET.ipc]
+
+
+Files Generated   : 2
+Documents Printed : 0
+
+Finished Output Generation At 10:57:35 On 2026/12/16
