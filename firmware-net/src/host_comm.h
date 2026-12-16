@@ -25,6 +25,7 @@ typedef enum comm_cmd {
     CMD_GET_TEMP           = 0x09,
     CMD_TEMP_DIAG          = 0x0A,   /* 温度诊断（bring-up 用，插件不依赖它） */
     CMD_HOST_MASK          = 0x0B,   /* 上位机申明接手哪几路（2 字节位图，小端） */
+    CMD_STATE_GET          = 0x0C,   /* 回读实际输出占空比与接管位图（供上位机对齐缓存） */
 } comm_cmd_t;
 
 void host_comm_init(void);

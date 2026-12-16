@@ -83,6 +83,18 @@ namespace FanControl.TouFuFanPlugin
             lock (_sync) { _hasPending = false; }
         }
 
+        /* 重新接管时把当前缓存值标为待下发：固件可能已退回本地曲线，
+         * 重连或检测到接管状态丢失后需要把占空比补发一遍 */
+        public void MarkPending()
+        {
+            lock (_sync)
+            {
+                if (!_claimed || !_value.HasValue) return;
+                _pendingValue = _value.Value;
+                _hasPending = true;
+            }
+        }
+
         private string ShortSn()
         {
             if (string.IsNullOrEmpty(_sn)) return "TFC-????";

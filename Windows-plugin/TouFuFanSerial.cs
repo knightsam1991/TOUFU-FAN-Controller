@@ -75,19 +75,34 @@ namespace FanControl.TouFuFanPlugin
             return SendRequest(">00\r\n", FanChannelCount);
         }
 
-        public void SetPercent(int index, int percent)
+        /* 返回 true 表示收到固件确认；超时/应答不符返回 false，调用方保留待发值下帧重试 */
+        public bool SetPercent(int index, int percent)
         {
             if (percent < 0) percent = 0;
             if (percent > 100) percent = 100;
-            SendRequest(string.Format(">02{0:X2}{1:X2}\r\n", index, percent), 0);
+            string res = SendRequestRaw(string.Format(">02{0:X2}{1:X2}\r\n", index, percent));
+            if (string.IsNullOrEmpty(res) || !res.StartsWith("<")) return false;
+            string expected = string.Format("<02|{0:X2}:{1:X2}", index, percent);
+            return res.StartsWith(expected, StringComparison.OrdinalIgnoreCase);
         }
 
-        public void SetClaimMask(int mask)
+        /* 返回固件回显的生效位图；超时或应答非法返回 -1 */
+        public int SetClaimMask(int mask)
         {
             if (!IsOpen) throw new InvalidOperationException("Serial not open");
             int lo = mask & 0xFF;
             int hi = (mask >> 8) & 0xFF;
-            SendRequestRaw(string.Format(">0B{0:X2}{1:X2}\r\n", lo, hi));
+            string res = SendRequestRaw(string.Format(">0B{0:X2}{1:X2}\r\n", lo, hi));
+            if (string.IsNullOrEmpty(res) || !res.StartsWith("<")) return -1;
+            string[] parts = res.TrimStart('<').TrimEnd('\r', '\n').Split('|');
+            if (parts.Length < 2) return -1;
+            string hex = parts[1].Trim();
+            if (hex.Length < 4) return -1;
+            int eff;
+            if (!int.TryParse(hex.Substring(0, 4), System.Globalization.NumberStyles.HexNumber,
+                              System.Globalization.CultureInfo.InvariantCulture, out eff))
+                return -1;
+            return eff;
         }
 
         /* count = 期望的通道数；0 表示调用方不关心应答内容（只发命令）。 */

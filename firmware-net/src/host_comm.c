@@ -207,6 +207,23 @@ static void process_request(uint8_t cmd, const uint8_t *pData, uint32_t nLen)
             tx_hex_byte((uint8_t)(eff & 0xFF));
             break;
         }
+        case CMD_STATE_GET: {
+            /* 回读：生效接管位图（高字节在前）+ 每路实际输出占空比。
+             * 上位机用它回填缓存，避免重启 / 休眠 / 保活超时后显示与硬件不一致。 */
+            uint16_t mask = profile_host_mask();
+            uint8_t  n = fan_io_get_fan_count();
+            if (n > PROFILE_CH_MAX) n = PROFILE_CH_MAX;
+            tx_hex_byte((uint8_t)((mask >> 8) & 0xFF));
+            tx_hex_byte((uint8_t)(mask & 0xFF));
+            tx_chr(';');
+            for (uint8_t i = 0; i < n; i++) {
+                tx_hex_byte(i);
+                tx_chr(':');
+                tx_hex_byte(g_prof[i].duty_out);
+                tx_chr(';');
+            }
+            break;
+        }
         case CMD_TEMP_DIAG: {
 #if BOARD_HAS_TEMP_SENSORS
             for (uint8_t i = 0; i < NUM_TEMP_SENSORS; i++) {

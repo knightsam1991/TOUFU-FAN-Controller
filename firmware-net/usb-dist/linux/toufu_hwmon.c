@@ -42,6 +42,7 @@ enum {
     CMD_GET_SN  = 0x08,
     CMD_TEMP_ALL = 0x09,
     CMD_HOST_MASK = 0x0B,
+    CMD_STATE_GET = 0x0C,
 };
 
 /* 温度通道标签：ch0 板载、ch1 外接，多余的通道用 "Temp #n"。
@@ -65,6 +66,8 @@ struct toufu_dev {
     char temp_label[TOUFU_MAX_TEMP][12]; /* tempN_label 文本 */
     u8 pwm_pct[TOUFU_MAX_FAN];
     unsigned long claimed;              /* bit i = 通道 i 由上位机接管 */
+    spinlock_t state_lock;              /* 保护 pwm_pct / claimed / state_seq */
+    u32 state_seq;                      /* 每次写 pwm/enable 递增，回读时检测并发修改 */
 
     /* hwmon config 数组必须以 0 结尾 */
     u32 fan_cfg[TOUFU_MAX_FAN + 1];
@@ -208,6 +211,44 @@ static void parse_temp(const char *rx, struct toufu_dev *d)
             }
         }
         p += 9;                          /* "ii:o:HHHH" */
+    }
+}
+
+/* 0x0C 回读结果：<0C|MMMM;ii:pp;...
+ * MMMM = 生效接管位图（高字节在前），ii:pp = 通道号与当前实际输出百分比。 */
+struct toufu_state {
+    u16 mask;
+    bool mask_valid;
+    u8 duty[TOUFU_MAX_FAN];
+    bool duty_valid[TOUFU_MAX_FAN];
+};
+
+static void parse_state(const char *rx, struct toufu_state *st)
+{
+    const u8 *p = (const u8 *)rx + 4;    /* "<0C|" */
+    int mask = hex4(p);
+
+    if (mask < 0)
+        return;
+    st->mask = (u16)mask;
+    st->mask_valid = true;
+    p += 4;
+
+    while (*p) {
+        int idx, val;
+
+        while (*p == ';' || *p == ' ') p++;
+        if (!p[0]) break;
+        if (!p[1] || p[2] != ':' || !p[3] || !p[4]) break;
+        idx = hex2(p);
+        val = hex2(p + 3);
+        if (idx >= 0 && val >= 0 && idx < TOUFU_MAX_FAN && val <= 100) {
+            st->duty[idx] = (u8)val;
+            st->duty_valid[idx] = true;
+        }
+        p += 5;                          /* "ii:pp" */
+        if (*p && *p != ';' && *p != ' ')
+            break;
     }
 }
 
@@ -357,6 +398,7 @@ static int toufu_read(struct device *dev, enum hwmon_sensor_types type,
                       u32 attr, int channel, long *val)
 {
     struct toufu_dev *d = dev_get_drvdata(dev);
+    unsigned long flags;
 
     switch (type) {
     case hwmon_temp:
@@ -378,13 +420,17 @@ static int toufu_read(struct device *dev, enum hwmon_sensor_types type,
             return -EOPNOTSUPP;
         if (attr == hwmon_pwm_enable) {
             /* 1 = 上位机接管；2 = 交还固件本地曲线 */
+            spin_lock_irqsave(&d->state_lock, flags);
             *val = test_bit(channel, &d->claimed) ? 1 : 2;
+            spin_unlock_irqrestore(&d->state_lock, flags);
             return 0;
         }
         if (attr != hwmon_pwm_input)
             return -EOPNOTSUPP;
-        /* 缓存的是百分比，hwmon 用 0..255 */
+        /* 缓存的是百分比（由写入和 0x0C 回读维护），hwmon 用 0..255 */
+        spin_lock_irqsave(&d->state_lock, flags);
         *val = DIV_ROUND_CLOSEST((long)d->pwm_pct[channel] * 255, 100);
+        spin_unlock_irqrestore(&d->state_lock, flags);
         return 0;
     default:
         return -EOPNOTSUPP;
@@ -411,6 +457,7 @@ static int toufu_write(struct device *dev, enum hwmon_sensor_types type,
     struct toufu_dev *d = dev_get_drvdata(dev);
     struct toufu *s;
     unsigned int pct;
+    unsigned long flags;
 
     if (type != hwmon_pwm || channel < 0 || channel >= d->ctrl_count)
         return -EOPNOTSUPP;
@@ -421,10 +468,13 @@ static int toufu_write(struct device *dev, enum hwmon_sensor_types type,
     if (attr == hwmon_pwm_enable) {
         if (val < 0 || val > 5)
             return -EINVAL;
+        spin_lock_irqsave(&d->state_lock, flags);
         if (val == 1)
             set_bit(channel, &d->claimed);
         else
             clear_bit(channel, &d->claimed);
+        d->state_seq++;
+        spin_unlock_irqrestore(&d->state_lock, flags);
         return 0;
     }
 
@@ -434,8 +484,11 @@ static int toufu_write(struct device *dev, enum hwmon_sensor_types type,
     /* 先夹到 hwmon 合法范围，避免 val 极大时 val*100 溢出 */
     val = clamp_val(val, 0, 255);
     pct = clamp_val(DIV_ROUND_CLOSEST(val * 100, 255), 0, 100);
+    spin_lock_irqsave(&d->state_lock, flags);
     d->pwm_pct[channel] = (u8)pct;
     set_bit(channel, &d->claimed);
+    d->state_seq++;
+    spin_unlock_irqrestore(&d->state_lock, flags);
 
     /* 只标待下发，不立即唤醒：高频写不会增加串口流量 */
     mutex_lock(&toufu_devs_lock);
@@ -522,6 +575,7 @@ static int toufu_dev_register(struct toufu_dev *d, struct toufu *s)
     char pname[TOUFU_PDEV_NAME_MAX];
     int i, ret;
 
+    spin_lock_init(&d->state_lock);
     strscpy(d->sn, s->sn, sizeof(d->sn));
     strscpy(d->name, s->name, sizeof(d->name));
     d->fan_count  = s->fan_count;
@@ -678,10 +732,14 @@ static void toufu_work(struct work_struct *work)
 {
     struct toufu *s = container_of(work, struct toufu, dwork.work);
     struct toufu_dev *d;
+    struct toufu_state st;
     unsigned long pending;
     unsigned long flags;
-    unsigned int mask;
+    unsigned int want_mask;
+    u32 seq0;
     char cmd[32];
+    char line[TOUFU_RX_BUF + 1];
+    bool ok = true;
     int i, ch;
 
     if (s->stopping || !s->tty)
@@ -698,11 +756,24 @@ static void toufu_work(struct work_struct *work)
             return;
         }
         /* 复用设备时把接管过的通道标为待下发，恢复占空比与掩码 */
+        spin_lock_irqsave(&s->dev->state_lock, flags);
+        want_mask = (unsigned int)s->dev->claimed;
+        spin_unlock_irqrestore(&s->dev->state_lock, flags);
         spin_lock_irqsave(&s->rx_lock, flags);
-        s->pwm_dirty |= s->dev->claimed;
+        s->pwm_dirty |= want_mask;
         spin_unlock_irqrestore(&s->rx_lock, flags);
     }
     d = s->dev;
+
+    /* 记下本轮开始时的缓存版本与接管意图：若发送/回读期间用户又写了
+     * pwmN 或 pwmN_enable，本轮回读结果作废，避免覆盖新写入的值。 */
+    spin_lock_irqsave(&d->state_lock, flags);
+    seq0 = d->state_seq;
+    want_mask = 0;
+    for (i = 0; i < d->ctrl_count && i < 16; i++)
+        if (test_bit(i, &d->claimed))
+            want_mask |= 1u << i;
+    spin_unlock_irqrestore(&d->state_lock, flags);
 
     /* 1) 下发本轮待写的占空比 */
     spin_lock_irqsave(&s->rx_lock, flags);
@@ -711,24 +782,54 @@ static void toufu_work(struct work_struct *work)
     spin_unlock_irqrestore(&s->rx_lock, flags);
 
     for_each_set_bit(ch, &pending, TOUFU_MAX_FAN) {
+        u8 pct;
+
         if (ch >= d->ctrl_count) continue;
-        snprintf(cmd, sizeof(cmd), ">02%02X%02X\r\n", ch, d->pwm_pct[ch]);
-        toufu_cmd(s, cmd, CMD_PWM_SET);
+        spin_lock_irqsave(&d->state_lock, flags);
+        pct = d->pwm_pct[ch];
+        spin_unlock_irqrestore(&d->state_lock, flags);
+        snprintf(cmd, sizeof(cmd), ">02%02X%02X\r\n", ch, pct);
+        if (toufu_cmd(s, cmd, CMD_PWM_SET)) {
+            ok = false;
+            /* 发送失败：把待发位补回去，下一轮重试，别静默丢掉这次写入 */
+            spin_lock_irqsave(&s->rx_lock, flags);
+            set_bit(ch, &s->pwm_dirty);
+            spin_unlock_irqrestore(&s->rx_lock, flags);
+        }
     }
 
     /* 2) 接管掩码：只声明被上位机接管的通道，其余交还固件本地曲线 */
-    mask = 0;
-    for (i = 0; i < d->ctrl_count && i < 16; i++)
-        if (test_bit(i, &d->claimed))
-            mask |= 1u << i;
     snprintf(cmd, sizeof(cmd), ">0B%02X%02X\r\n",
-             mask & 0xFFu, (mask >> 8) & 0xFFu);
-    toufu_cmd(s, cmd, CMD_HOST_MASK);
+             want_mask & 0xFFu, (want_mask >> 8) & 0xFFu);
+    if (toufu_cmd(s, cmd, CMD_HOST_MASK))
+        ok = false;
 
-    /* 3) 转速 */
+    /* 3) 回读实际输出占空比与生效接管位图，回填 hwmon 缓存。
+     * 旧固件不支持 0x0C 时回 ERR，parse_state 判无效后直接跳过。 */
+    if (ok && toufu_cmd(s, ">0C\r\n", CMD_STATE_GET) == 0) {
+        memset(&st, 0, sizeof(st));
+        toufu_rx_snapshot(s, line, sizeof(line));
+        parse_state(line, &st);
+        spin_lock_irqsave(&d->state_lock, flags);
+        if (d->state_seq == seq0) {
+            if (st.mask_valid) {
+                unsigned long m = st.mask;
+
+                if (d->ctrl_count < 16)
+                    m &= (1UL << d->ctrl_count) - 1;
+                d->claimed = m;
+            }
+            for (i = 0; i < d->ctrl_count; i++)
+                if (st.duty_valid[i])
+                    d->pwm_pct[i] = st.duty[i];
+        }
+        spin_unlock_irqrestore(&d->state_lock, flags);
+    }
+
+    /* 4) 转速 */
     toufu_cmd(s, ">00\r\n", CMD_RPM_ALL);
 
-    /* 4) 温度 */
+    /* 5) 温度 */
     if (d->temp_count > 0)
         toufu_cmd(s, ">09\r\n", CMD_TEMP_ALL);
 
@@ -830,10 +931,14 @@ static void toufu_ldisc_close(struct tty_struct *tty)
      * 接管位要清掉，否则下次插回会带着旧占空比重新接管。 */
     if (s->dev) {
         int i;
+        unsigned long flags;
         mutex_lock(&toufu_devs_lock);
         if (s->dev->sess == s) {
             s->dev->sess = NULL;
+            spin_lock_irqsave(&s->dev->state_lock, flags);
             s->dev->claimed = 0;
+            s->dev->state_seq++;
+            spin_unlock_irqrestore(&s->dev->state_lock, flags);
             s->dev->port[0] = '\0';
             /* 设备不在了，温度不再可信：留着上次的值会当成真实读数 */
             for (i = 0; i < s->dev->temp_count; i++)

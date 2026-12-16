@@ -104,7 +104,17 @@ namespace FanControl.TouFuFanPlugin
                         ShortSn(), _fanCount, _ctrlCount, _tempCount));
                 return true;   /* 传感器集合变化，需上层重新同步 */
             }
+
+            /* 同布局重连 / 换口：固件可能已重启或保活超时退回本地曲线，
+             * 把已接管通道的占空比标为待重发，下一帧与接管掩码一起恢复 */
+            MarkClaimedPending();
             return false;
+        }
+
+        private void MarkClaimedPending()
+        {
+            for (int i = 0; i < ControlSensors.Length; i++)
+                ControlSensors[i].MarkPending();
         }
 
         public void SetPresent(bool present)
@@ -172,8 +182,9 @@ namespace FanControl.TouFuFanPlugin
                     {
                         float pending;
                         if (!ControlSensors[i].TryGetPending(out pending)) continue;
-                        _serial.SetPercent(i, (int)pending);
-                        /* 只清掉刚发出去的那个值：发送期间 Set() 写入的新值保留到下一帧 */
+                        /* 只有收到固件确认才清待发值；超时则保留到下一帧重试。
+                         * 连续失败时不再逐路等超时，避免拖住本帧更新。 */
+                        if (!_serial.SetPercent(i, (int)pending)) break;
                         ControlSensors[i].ClearPending(pending);
                     }
 
@@ -185,8 +196,18 @@ namespace FanControl.TouFuFanPlugin
                         /* 掩码只在变化时发；首次（-1）必发 */
                         if (mask != _lastClaimMask)
                         {
-                            _serial.SetClaimMask(mask);
-                            _lastClaimMask = mask;
+                            int effective = _serial.SetClaimMask(mask);
+                            if (effective == mask)
+                            {
+                                _lastClaimMask = mask;
+                            }
+                            else
+                            {
+                                /* 回显不符（超时或固件复位清过接管）：下一帧重发掩码，
+                                 * 并把已接管通道的占空比补发一遍 */
+                                _lastClaimMask = -1;
+                                MarkClaimedPending();
+                            }
                         }
                     }
                 }
