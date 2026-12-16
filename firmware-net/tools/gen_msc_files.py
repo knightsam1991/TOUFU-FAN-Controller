@@ -128,13 +128,13 @@ def check_template(fname, data):
     for m in PH_RE.finditer(data):
         key = m.group(1).decode('ascii', 'replace')
         if key not in PH_MAX_LEN:
-            raise ValueError('usb-dist/root/%s: 未知占位符 {{%s}}，只支持 {{IP}} 和 {{HOST}}'
+            raise ValueError('usb-dist/root/%s: unknown placeholder {{%s}} (only {{IP}} and {{HOST}} are supported)'
                              % (fname, key))
         out += (m.start() - pos) + PH_MAX_LEN[key]
         pos = m.end()
         seen += 1
     if data.count(b'{{') != seen:
-        raise ValueError('usb-dist/root/%s: 存在未闭合的占位符' % fname)
+        raise ValueError('usb-dist/root/%s: unclosed placeholder' % fname)
     return out + len(data) - pos
 
 
@@ -179,10 +179,10 @@ def main():
 
     items, missing = collect()
     for m in missing:
-        sys.stderr.write('[warn] 缺少 %s，虚拟盘里将没有对应内容\n' % m)
+        sys.stderr.write('[warn] missing %s; it will not be included in the virtual drive\n' % m)
 
     if not items:
-        sys.stderr.write('[error] usb-dist/ 里没有可打包的文件\n')
+        sys.stderr.write('[error] no files to pack in usb-dist/\n')
         return 1
 
     try:
@@ -192,7 +192,7 @@ def main():
         return 1
     if missing_tpl:
         for m in missing_tpl:
-            sys.stderr.write('[error] 缺少模板 usb-dist/root/%s\n' % m)
+            sys.stderr.write('[error] missing template usb-dist/root/%s\n' % m)
         return 1
 
     bundle = build_bundle(items)
@@ -231,7 +231,7 @@ def main():
     for i, (disk_name, data, folder, sfn) in enumerate(items):
         units = utf16_units(disk_name)
         if len(units) > 255:
-            sys.stderr.write('[error] 文件名太长：%s\n' % disk_name)
+            sys.stderr.write('[error] file name too long: %s\n' % disk_name)
             return 1
         parts.append('/* %s/%s（%d 字节） */\n' % (FOLDER_NAME[folder], disk_name, len(data)))
         parts.append(u16_array('msc_n%d' % i, units))
@@ -260,7 +260,7 @@ def main():
         f.write(''.join(parts))
 
     total = sum(len(d) for _n, d, _f, _s in items)
-    print('[msc] %d 个文件 / %d 字节，%d 个模板，zip %d 字节 -> %s'
+    print('[msc] %d files / %d bytes, %d templates, zip %d bytes -> %s'
           % (len(items), total, len(tpls), len(bundle), out))
     return 0
 

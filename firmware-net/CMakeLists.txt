@@ -94,15 +94,16 @@ target_include_directories(TouFuFanController PRIVATE
 find_package(Python3 COMPONENTS Interpreter QUIET)
 
 # 可选：找不到 Python 3 时，配置阶段尝试通过系统包管理器自动安装（默认关闭）
+# 构建输出一律使用 ASCII 英文，避免在非 UTF-8 代码页的终端（如英文 / 日文 Windows）里乱码
 option(TOUFU_AUTO_INSTALL_PYTHON
-       "找不到 Python 3 时尝试自动安装（Windows 用 winget，macOS 用 Homebrew）" OFF)
+       "Try to install Python 3 automatically if missing (winget on Windows, Homebrew on macOS)" OFF)
 
 if(NOT Python3_Interpreter_FOUND AND TOUFU_AUTO_INSTALL_PYTHON)
     set(_toufu_py_installed FALSE)
     if(WIN32)
         find_program(_toufu_winget winget)
         if(_toufu_winget)
-            message(STATUS "未找到 Python 3，尝试通过 winget 安装 Python 3.12 …")
+            message(STATUS "Python 3 not found, trying to install Python 3.12 via winget ...")
             execute_process(
                 COMMAND ${_toufu_winget} install -e --id Python.Python.3.12
                         --scope user --accept-source-agreements --accept-package-agreements
@@ -111,15 +112,15 @@ if(NOT Python3_Interpreter_FOUND AND TOUFU_AUTO_INSTALL_PYTHON)
             if(_toufu_install_result STREQUAL "0")
                 set(_toufu_py_installed TRUE)
             else()
-                message(WARNING "winget 安装 Python 失败（结果：${_toufu_install_result}）")
+                message(WARNING "winget failed to install Python (result: ${_toufu_install_result})")
             endif()
         else()
-            message(WARNING "未找到 winget，无法自动安装 Python，请按下方提示手动安装")
+            message(WARNING "winget not found; cannot install Python automatically. Please install it manually as shown below.")
         endif()
     elseif(APPLE)
         find_program(_toufu_brew brew)
         if(_toufu_brew)
-            message(STATUS "未找到 Python 3，尝试通过 Homebrew 安装 Python 3 …")
+            message(STATUS "Python 3 not found, trying to install Python 3 via Homebrew ...")
             execute_process(
                 COMMAND ${_toufu_brew} install python3
                 RESULT_VARIABLE _toufu_install_result
@@ -127,13 +128,13 @@ if(NOT Python3_Interpreter_FOUND AND TOUFU_AUTO_INSTALL_PYTHON)
             if(_toufu_install_result STREQUAL "0")
                 set(_toufu_py_installed TRUE)
             else()
-                message(WARNING "Homebrew 安装 Python 失败（结果：${_toufu_install_result}）")
+                message(WARNING "Homebrew failed to install Python (result: ${_toufu_install_result})")
             endif()
         else()
-            message(WARNING "未找到 Homebrew，无法自动安装 Python，请按下方提示手动安装")
+            message(WARNING "Homebrew not found; cannot install Python automatically. Please install it manually as shown below.")
         endif()
     else()
-        message(WARNING "当前系统不支持自动安装 Python，请按下方提示手动安装")
+        message(WARNING "Automatic Python installation is not supported on this platform. Please install it manually as shown below.")
     endif()
 
     if(_toufu_py_installed)
@@ -155,15 +156,17 @@ endif()
 
 if(NOT Python3_Interpreter_FOUND)
     message(FATAL_ERROR
-        "编译固件需要 Python 3（仅用于把 usb-dist/ 打包成 msc_files.h，只用标准库、不需要 pip 装包）。\n"
-        "请先安装 Python 3，再重新运行 CMake 配置：\n"
+        "Building the firmware requires Python 3 (only to pack usb-dist/ into msc_files.h; "
+        "standard library only, no pip packages needed).\n"
+        "Please install Python 3 and re-run CMake configure:\n"
         "  Windows       : winget install -e --id Python.Python.3.12\n"
-        "                  （或从 https://www.python.org/downloads/ 安装，勾选 Add python.exe to PATH）\n"
+        "                  (or https://www.python.org/downloads/ - check 'Add python.exe to PATH')\n"
         "  Debian/Ubuntu : sudo apt install python3\n"
         "  Fedora/RHEL   : sudo dnf install python3\n"
         "  Arch          : sudo pacman -S python\n"
         "  macOS         : brew install python3\n"
-        "也可以在配置时加 -DTOUFU_AUTO_INSTALL_PYTHON=ON，让 CMake 尝试自动安装（Windows / macOS）。")
+        "Alternatively, configure with -DTOUFU_AUTO_INSTALL_PYTHON=ON to let CMake try to install it "
+        "(Windows / macOS).")
 endif()
 
 file(GLOB_RECURSE MSC_PACK_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/usb-dist/*)
@@ -174,7 +177,7 @@ add_custom_command(
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/gen_msc_files.py
             --out ${CMAKE_CURRENT_BINARY_DIR}/msc_files.h
     DEPENDS ${MSC_PACK_SRC}
-    COMMENT "打包虚拟盘文件（插件 + Linux 驱动 + 根目录模板）"
+    COMMENT "Packing virtual USB drive content (plugin + Linux driver + root templates)"
     VERBATIM)
 
 add_custom_target(msc_pack DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/msc_files.h)
