@@ -21,6 +21,8 @@
 *.PrjPcb binary
 *.PrjPcbStructure binary
 *.schdocPreview binary
+*.xls binary
+hardware/GERBER/** binary
 *.Zip    binary
 *.step   binary
 *.STEP   binary

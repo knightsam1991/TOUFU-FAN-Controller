@@ -11,6 +11,9 @@
 | `TOUFU_FAN_NET.PcbDoc` | 网络版主板 PCB 版图 |
 | `TOUFU_FAN.PrjPcbStructure` | 工程结构说明文件 |
 | `__Previews/` | Altium 生成的文件预览 |
+| `TOUFU_FAN_NET.pdf` | 原理图 PDF（便于直接查看） |
+| `GERBER/` | Gerber、钻孔、坐标与贴片报告等打样文件 |
+| `BOM.xls` | 物料清单 |
 
 主板主要规格：主控 RP2354A（30 GPIO / 2 MB Flash），10 路 4-pin 风扇（独立 25 kHz PWM + TACH），板载温度传感器 + 一路外接 1-Wire 温度接口，SATA 供电（最大 54 W，自恢复保险丝 + TVS 保护），PWM 输出经 OD 门并带 TACH 限流保护，PWM 通道与引脚分配见引脚表。
 

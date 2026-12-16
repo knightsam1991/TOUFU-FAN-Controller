@@ -6,18 +6,17 @@
 
 | 文件 | 内容 |
 |---|---|
-| `TOUFU_FAN_NET_ALL.STEP` | 整机总装模型（含外壳的完整装配） |
 | `TOUFU_FAN_NET.step` | 由 Open CASCADE 导出的模型版本，便于在不同 CAD 软件中打开或转换 |
 | `Top.STEP` | 外壳上盖 |
 | `Bottom.STEP` | 外壳下盖 |
 
-`Top.STEP` / `Bottom.STEP` 与总装模型均为 STEP AP214 格式，其中上、下盖与总装原始文件由 SolidWorks 2025 导出。
+`TOUFU_FAN_NET.step`、`Top.STEP` / `Bottom.STEP` 均为 STEP AP214 格式，其中上、下盖原始文件由 SolidWorks 2025 导出。
 
 ## 使用场景
 
 - **外壳 3D 打印**：单独使用 `Top.STEP` / `Bottom.STEP` 打印上下盖。
-- **装配检查**：打开 `TOUFU_FAN_NET_ALL.STEP` 查看板卡、风扇接口与外壳的相对位置。
-- **二次修改**：在支持 STEP 的 CAD 软件（SolidWorks、Fusion 360、FreeCAD 等）里打开外壳或总装文件后修改。
+- **装配检查**：在 CAD 软件中导入 `TOUFU_FAN_NET.step` 与 `Top.STEP` / `Bottom.STEP`，查看板卡、风扇接口与外壳的相对位置。
+- **二次修改**：在支持 STEP 的 CAD 软件（SolidWorks、Fusion 360、FreeCAD 等）里打开外壳或板卡模型后修改。
 
 ## 注意
 
