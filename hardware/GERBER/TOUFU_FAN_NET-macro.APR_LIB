@@ -1,8 +1,8 @@
-G04:AMPARAMS|DCode=18|XSize=0.5mm|YSize=0.54mm|CornerRadius=0mm|HoleSize=0mm|Usage=FLASHONLY|Rotation=45.000|XOffset=0mm|YOffset=0mm|HoleType=Round|Shape=Rectangle|*
-%AMROTATEDRECTD18*
+G04:AMPARAMS|DCode=26|XSize=0.5mm|YSize=0.54mm|CornerRadius=0mm|HoleSize=0mm|Usage=FLASHONLY|Rotation=45.000|XOffset=0mm|YOffset=0mm|HoleType=Round|Shape=Rectangle|*
+%AMROTATEDRECTD26*
 4,1,4,0.01414,-0.36770,-0.36770,0.01414,-0.01414,0.36770,0.36770,-0.01414,0.01414,-0.36770,0.0*
 %
-G04:AMPARAMS|DCode=68|XSize=0.6016mm|YSize=0.6416mm|CornerRadius=0mm|HoleSize=0mm|Usage=FLASHONLY|Rotation=45.000|XOffset=0mm|YOffset=0mm|HoleType=Round|Shape=Rectangle|*
-%AMROTATEDRECTD68*
+G04:AMPARAMS|DCode=76|XSize=0.6016mm|YSize=0.6416mm|CornerRadius=0mm|HoleSize=0mm|Usage=FLASHONLY|Rotation=45.000|XOffset=0mm|YOffset=0mm|HoleType=Round|Shape=Rectangle|*
+%AMROTATEDRECTD76*
 4,1,4,0.01414,-0.43954,-0.43954,0.01414,-0.01414,0.43954,0.43954,-0.01414,0.01414,-0.43954,0.0*
 %

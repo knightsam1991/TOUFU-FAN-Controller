@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: MIT
 ; 1-Wire (DS18B20 / GX1832D) 位引擎 —— 每路总线 1 个 state machine，SM 时钟 1 MHz（1 cycle = 1 us）。
 ;
-; 引脚按开漏使用：OUT 锁存器保持 0，pindirs=1 拉低、pindirs=0 释放（外部 4.7k 上拉）。
+; 引脚按开漏使用：OUT 锁存器保持 0，pindirs=1 拉低、pindirs=0 释放（由板上 3k 上拉，DQ1=R1 / DQ2=R41）。
 ; 三个入口由软件按步骤启动（每次只跑一个操作，结束停在 end 自循环，由软件关闭 SM 和读 FIFO）：
 ;   write : 从 TX FIFO 取 8 位（autopull，阈值 8，LSB 先），write-1 低 8 us、write-0 低 62 us，
 ;           时隙分别 63 us / 117 us（都在 DS18B20 的 60..120 us 窗口内）

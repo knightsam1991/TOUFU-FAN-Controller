@@ -119,7 +119,7 @@ Detailed usage, notes, and troubleshooting for each side are in the correspondin
 - The Linux kernel module requires kernel ≥ 5.15 and matching kernel headers plus `util-linux` (for `ldattach`); machines with Secure Boot enabled need the module signed with a MOK.
 - The controller does not take over the PC's default route (connecting it won't cut off networking), so the OS will not show an automatic network prompt; open the web UI via the control page shortcut on the USB drive.
 - Resolution speed of `TFC-XXXX.local` depends on the system's mDNS / `.local` resolver; using the IP directly is the most reliable.
-- External temperature probes must include their own pull-up resistor (there is none onboard); the board has no SWD debug header, so firmware can only be flashed via USB BOOTSEL.
+- External temperature probes work directly: CN1's DQ line is pulled up onboard via 3 kΩ to 3.3 V, so no pull-up on the probe is needed; the board has no SWD debug header, so firmware can only be flashed via USB BOOTSEL.
 - The hardware is a personal DIY open-source design, not a commercially certified product.
 - **Safety notice**: The board is powered from 12 V (SATA) at up to 54 W; use adequately rated cables and ensure sufficient cooling. This design is not FCC / CE certified and is provided "as is", without liability for damage to hardware or data caused by its use.
 

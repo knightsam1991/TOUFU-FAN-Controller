@@ -27,7 +27,7 @@ Main board specifications: RP2354A (30 GPIO / 2 MB Flash), 10 × 4-pin fan heade
 ## Notes
 
 - **Power**: use SATA 12 V only, up to 54 W; USB is a data port and does not supply power — the board does not power up from USB alone. Use adequately rated cables.
-- **External temperature probe**: supports the DS18B20 family and other temperature probes using the same protocol. CN1 (XH-3AW) pinout is 1 = 3.3 V, 2 = DQ, 3 = GND; there is no pull-up resistor onboard, so use a 1-Wire probe with its own pull-up (e.g. 4.7 kΩ to 3.3 V).
+- **External temperature probe**: supports the DS18B20 family and other temperature probes using the same protocol. CN1 (XH-3AW) pinout is 1 = 3.3 V, 2 = DQ, 3 = GND; an onboard R41 3 kΩ resistor pulls DQ up to 3.3 V, so the probe does not need its own pull-up.
 - **Flashing**: there is no SWD debug header; firmware can only be flashed via USB BOOTSEL.
 - Pins and functions follow the firmware [`../firmware-net/src/board.h`](../firmware-net/src/board.h); if hardware and firmware disagree, update the firmware and sync the documentation.
 
