@@ -1453,29 +1453,30 @@ function setDuty(d,idx,v){
 function el(tag,a){const e=document.createElementNS(SVGNS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function polyPath(p){return 'M '+p.map(q=>q[0]+' '+q[1]).join(' L ');}
 
-/* ---- 总览卡片 sparkline：窗口约 10 分钟 ---- */
-const SPARK_CAP=300,SPARK_DRAW=40;
+/* ---- 总览卡片 sparkline：固定 10 分钟窗口，直接画 300 个 2s 点 ---- */
+const SPARK_CAP=300;
 const SPARKS=[];
 const sparkMeta={lastFill:0,filled:false,filling:false,lastConn:null};
-function sparkDownsample(vals,cap){
-  if(vals.length<=cap)return vals;
-  const step=(vals.length-1)/(cap-1),out=[];
-  for(let k=0;k<cap;k++)out.push(vals[Math.round(k*step)]);
-  return out;
-}
+/* 不做降采样：每个原始点对应固定槽位，最新点贴右边；数据不足时左侧留空、
+ * 从右向左生长。每帧只是整条曲线左移一个点，形状不会因逐帧重采样而改变。 */
 function drawSpark(svg,vals){
   if(!svg)return;
   while(svg.firstChild)svg.removeChild(svg.firstChild);
-  const W=160,H=52,v=sparkDownsample(vals||[],SPARK_DRAW);
-  if(v.length<2||v.every(x=>x===0)){
+  const W=160,H=52,raw=vals||[];
+  if(raw.length<2||raw.every(x=>x===0)){
     svg.appendChild(el('line',{class:'sp-flat',x1:0,y1:H-1,x2:W,y2:H-1}));
     return;
   }
-  let peak=0;for(const x of v)if(x>peak)peak=x;
-  const top=Math.max(500,Math.ceil(peak/100)*100);
-  const pts=v.map((x,i)=>[(i*W/(v.length-1)).toFixed(1),(H-(Math.min(x,top)/top)*(H-4)).toFixed(1)]);
+  let peak=0;for(const x of raw)if(x>peak)peak=x;
+  const base=Math.max(500,Math.ceil(peak/500)*500);
+  let top=svg._top||0;
+  if(!top||peak>top||peak<top*0.5){top=base;svg._top=top;}  /* 滞回，避免刻度在边界来回跳 */
+  const step=W/(SPARK_CAP-1);
+  const x0=W-(raw.length-1)*step;
+  const pts=raw.map((v,i)=>[(x0+i*step).toFixed(1),(H-(Math.min(v,top)/top)*(H-4)).toFixed(1)]);
   const d=polyPath(pts);
-  svg.appendChild(el('path',{class:'sp-area',d:d+' L '+W+' '+H+' L 0 '+H+' Z'}));
+  const xl=pts[0][0],xr=pts[pts.length-1][0];
+  svg.appendChild(el('path',{class:'sp-area',d:d+' L '+xr+' '+H+' L '+xl+' '+H+' Z'}));
   svg.appendChild(el('path',{class:'sp-line',d:d}));
 }
 function sparkPush(){
@@ -1493,8 +1494,16 @@ async function sparkBackfill(){
   for(let i=0;i<n;i++){
     try{
       const j=await api('/api/history?i='+i),ms=(j&&j.ms)||2000,r=(j&&j.r)||[];
-      const want=Math.min(r.length,Math.max(2,Math.ceil(10*60*1000/ms)));
-      SPARKS[i]=r.slice(-want).map(x=>Math.max(0,Math.round(x||0))).slice(-SPARK_CAP);
+      /* 历史接口的点间隔可能是 2s 的整数倍，线性展开到统一的 2s 网格，
+       * 避免和历史粒度混杂导致时间轴失真 */
+      const rep=Math.max(1,Math.round(ms/2000));
+      const src=r.slice(-Math.ceil(SPARK_CAP/rep)),arr=[];
+      for(let q=0;q<src.length;q++){
+        const a=Math.max(0,Math.round(src[q]||0));
+        const b=q+1<src.length?Math.max(0,Math.round(src[q+1]||0)):a;
+        for(let k=0;k<rep;k++)arr.push(Math.round(a+(b-a)*k/rep));
+      }
+      SPARKS[i]=arr.slice(-SPARK_CAP);
     }catch(e){}
     await new Promise(res=>setTimeout(res,150));
   }
