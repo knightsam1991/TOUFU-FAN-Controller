@@ -44,7 +44,7 @@ TOUFU-FAN 是一块自研的 **10 路 4-pin 风扇控制器 / HUB**，基于 RP2
 
 ## 界面预览
 
-以下截图来自设备内嵌网页，使用演示数据。
+以下截图来自设备内嵌网页与各端软件，网页数据为演示数据。
 
 ### 网页控制面板
 
@@ -62,6 +62,16 @@ TOUFU-FAN 是一块自研的 **10 路 4-pin 风扇控制器 / HUB**，基于 RP2
   <tr>
     <td align="center" width="50%"><img src="image/web-settings-palette.png" alt="设备设置与配色" width="440"><br><sub>设备设置 · 12 套配色、深浅主题、中英文切换</sub></td>
     <td align="center" width="50%"><img src="image/web-copy-channels.png" alt="复制配置到其他通道" width="440"><br><sub>复制配置到其他通道 · 批量复制曲线、温度源、报警与起转占空比</sub></td>
+  </tr>
+</table>
+
+### Windows / Linux / 虚拟 U 盘
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="image/FanControl.png" alt="FanControl 插件" width="380"><br><sub>Windows · FanControl 插件（按设备与通道独立接管）</sub></td>
+    <td align="center" width="33%"><img src="image/CoolerControl.png" alt="CoolerControl" width="380"><br><sub>Linux · CoolerControl（标准 hwmon 设备）</sub></td>
+    <td align="center" width="33%"><img src="image/Linux.png" alt="免驱地址卡 U 盘" width="380"><br><sub>免驱地址卡 U 盘（中英文控制页与安装包）</sub></td>
   </tr>
 </table>
 

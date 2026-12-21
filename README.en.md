@@ -44,7 +44,7 @@ Traditional motherboards have few fan headers, often share one control signal ac
 
 ## Screenshots
 
-The screenshots below are from the built-in web dashboard, using demo data.
+The screenshots below are from the built-in web dashboard and host software; web data is demo data.
 
 ### Web Control Panel
 
@@ -62,6 +62,16 @@ Open it directly in any browser; supports Chinese/English, light/dark themes, an
   <tr>
     <td align="center" width="50%"><img src="image/web-settings-palette.png" alt="Device settings and palettes" width="440"><br><sub>Device settings · 12 palettes, light/dark theme, Chinese/English</sub></td>
     <td align="center" width="50%"><img src="image/web-copy-channels.png" alt="Copy settings to other channels" width="440"><br><sub>Copy to other channels · batch-copy curves, temp source, alarm, and startup duty</sub></td>
+  </tr>
+</table>
+
+### Windows / Linux / Address-Card USB Drive
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="image/FanControl.png" alt="FanControl plugin" width="380"><br><sub>Windows · FanControl plugin (per-device, per-channel takeover)</sub></td>
+    <td align="center" width="33%"><img src="image/CoolerControl.png" alt="CoolerControl" width="380"><br><sub>Linux · CoolerControl (standard hwmon device)</sub></td>
+    <td align="center" width="33%"><img src="image/Linux.png" alt="Address-card USB drive" width="380"><br><sub>Driverless address-card USB drive (control page and installers)</sub></td>
   </tr>
 </table>
 
