@@ -11,7 +11,7 @@
 [![Fans](https://img.shields.io/badge/fans-10%20%C3%97%204--pin-orange.svg)](#规格速览)
 [![Power](https://img.shields.io/badge/power-SATA%2012%20V%20%C2%B7%2054%20W-yellow.svg)](#规格速览)
 
-<img src="image/devices.jpg" alt="TOUFU-FAN 实物" width="720">
+<img src="image/promo.png" alt="TOUFU-FAN 宣传图：10 路 4-pin 风扇控制器 / HUB" width="720">
 
 </div>
 

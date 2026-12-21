@@ -11,7 +11,7 @@
 [![Fans](https://img.shields.io/badge/fans-10%20%C3%97%204--pin-orange.svg)](#specifications)
 [![Power](https://img.shields.io/badge/power-SATA%2012%20V%20%C2%B7%2054%20W-yellow.svg)](#specifications)
 
-<img src="image/devices.jpg" alt="TOUFU-FAN board" width="720">
+<img src="image/promo.png" alt="TOUFU-FAN poster: 10-channel 4-pin fan controller / hub" width="720">
 
 </div>
 
