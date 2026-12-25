@@ -31,9 +31,11 @@ MOCK = r'''
   const BI_D=[[40,40,65,65,65,95,100],[20,25,40,50,65,85,100],
               [20,35,55,70,85,95,100],[20,50,70,85,95,100,100],
               [100,100,100,100,100,100,100]];
-  let seq=3, ui=0;
-  /* 界面偏好存在 localStorage 里，刷新 demo 页也能看到"保存"效果
-   * （真机上这份值在 Flash 的配置记录里）。 */
+  const bi=['Default','Silent','Balanced','Performance','Full speed'];
+  const upName=['','','','','','夜间','','夏天','',''];
+  let seq=3, ui=0, devName='我的主机', led=1, msc=1, ipnet3=100, downUntil=0, lostBase=Date.now();
+  const pSaved={5:{ctrl:0,manual:50,fs:45,kick:35,t:BI_T.slice(),d:BI_D[1].slice()},
+                7:{ctrl:0,manual:50,fs:45,kick:35,t:BI_T.slice(),d:BI_D[3].slice()}};
   try{ui=parseInt(localStorage.getItem('demo.ui')||'0',10)||0;}catch(e){ui=0;}
   const chs=names.map(function(n,i){
     return {name:n,rpm:rpm[i],t:temp[i],own:own[i],row:row[i],al:al[i],
@@ -41,25 +43,27 @@ MOCK = r'''
             manual:60,fs:45,kick:35,ct:BI_T.slice(),cd:BI_D[0].slice()};
   });
   function status(){
-    const j={host:'toufu-0A3F',ip:'192.168.100.1',sn:'E6605823A1B2',
-             model:'TOUFU FAN 10CH',name:'我的主机',fans:10,seq:seq,
-             sok:1,led:1,msc:1,ipnet3:0,ui:ui,tb:352,tr:361,ch:[]};
+    if(Date.now()<downUntil)return null;
+    const j={host:'toufu-0A3F',ip:'192.168.'+ipnet3+'.1',sn:'E6605823A1B2',
+             model:'TOUFU FAN 10CH',name:devName,fans:10,seq:seq,
+             sok:1,led:led,msc:msc,ipnet3:ipnet3,ui:ui,tb:352,tr:361,ch:[]};
+    const lostSec=Math.max(1,Math.floor((Date.now()-lostBase)/1000));
     for(let i=0;i<10;i++){
       const c=chs[i];
-      const duty=(c.own===1)?c.manual:(c.own===2?c.fs:c.cd[2]);
+      const duty=(c.ctrl===1||c.own===1)?c.manual:(c.own===2?c.fs:c.cd[2]);
       j.ch.push({i:i,name:c.name,rpm:c.rpm,t:c.t,duty:duty,
-        src:c.src,asrc:c.asrc,ctrl:c.ctrl,own:c.own,row:c.row,al:c.al,tl:0,ls:0,
+        src:c.src,asrc:c.asrc,ctrl:c.ctrl,own:c.own,row:c.row,al:c.al,tl:0,
+        ls:(c.row===1||c.row===2)?lostSec:0,
         fs:c.fs,manual:c.manual,kick:c.kick,eg:100,per:2000,
         ct:c.ct.slice(),cd:c.cd.slice()});
     }
     return j;
   }
   function presets(){
-    const bi=['Default','Silent','Balanced','Performance','Full speed'];
     const p=[];
     for(let i=0;i<10;i++){
       if(i<5) p.push({i:i,u:1,b:1,n:bi[i]});
-      else    p.push({i:i,u:(i===5||i===7?1:0),b:0,n:(i===5?'夜间':(i===7?'夏天':'')),});
+      else    p.push({i:i,u:upName[i]?1:0,b:0,n:upName[i]});
     }
     return {p:p};
   }
@@ -81,18 +85,40 @@ MOCK = r'''
     }
     return {ms:ms,n:n,r:r,d:d,t:t};
   }
+  const J=x=>({ok:true,status:200,json:async()=>x,text:async()=>JSON.stringify(x)});
+  const T=x=>({ok:true,status:200,text:async()=>x,json:async()=>({})});
   window.fetch=async function(u,o){
-    if(String(u).indexOf('/api/')<0) return {ok:true,status:200,json:async()=>({})};
-    const body=(o&&o.body)?JSON.parse(o.body):{};
-    if(String(u).indexOf('/api/status')>=0) return {ok:true,status:200,json:async()=>status()};
-    if(String(u).indexOf('/api/presets')>=0) return {ok:true,status:200,json:async()=>presets()};
-    if(String(u).indexOf('/api/history')>=0){
-      const q=String(u).match(/[?&]i=(-?\d+)/);
-      const idx=q?parseInt(q[1],10):0;
-      return {ok:true,status:200,json:async()=>history(idx<0||idx>9?0:idx)};
+    const url=String(u);
+    if(url.indexOf('/download')>=0)return T('demo fan data\n');
+    if(url.indexOf('/api/tdiag')>=0)return T(
+      'DS18B20 temperature probe diagnostics (DEMO)\n'+
+      'Bus scan: 2 probe(s) found\n'+
+      '  [0] 28-FF-64-1D-2B-3C-11  onboard   35.20 C  OK\n'+
+      '  [1] 28-FF-64-1D-9A-8E-20  remote    36.10 C  OK\n');
+    if(url.indexOf('/api/config')>=0){
+      if(o&&o.method==='POST'){
+        if(typeof o.body!=='string'||o.body.indexOf('TFC1:')!==0)return J({ok:false,changed:0,p:0});
+        return J({ok:true,changed:0,p:0});
+      }
+      return T('TFC1:DEMO-EXPORT-DATA');
     }
-    if(String(u).indexOf('/api/save')>=0){
+    if(url.indexOf('/api/')<0) return J({});
+    let body={};
+    try{if(o&&o.body&&typeof o.body==='string')body=JSON.parse(o.body);}catch(e){}
+    if(url.indexOf('/api/status')>=0){
+      const st=status();
+      if(!st)return {ok:false,status:503,json:async()=>({ok:false}),text:async()=>'rebooting'};
+      return J(st);
+    }
+    if(url.indexOf('/api/presets')>=0) return J(presets());
+    if(url.indexOf('/api/history')>=0){
+      const q=url.match(/[?&]i=(-?\d+)/);
+      const idx=q?parseInt(q[1],10):0;
+      return J(history(idx<0||idx>9?0:idx));
+    }
+    if(url.indexOf('/api/save')>=0){
       const c=chs[body.ch];
+      const seq0=seq;
       if(c){
         if(body.ctrl!==undefined)c.ctrl=body.ctrl;
         if(body.src!==undefined)c.src=body.src;
@@ -102,28 +128,60 @@ MOCK = r'''
         if(body.fs!==undefined)c.fs=body.fs;
         if(body.kick!==undefined)c.kick=body.kick;
         if(body.manual!==undefined)c.manual=body.manual;
-        if(body.al!==undefined)c.al=body.al;
+        if(body.alarm!==undefined)c.al=body.alarm;
       }
-      seq++;return {ok:true,status:200,json:async()=>({ok:true})};
+      setTimeout(()=>{seq++;},250);
+      return J({ok:true,seq:seq0});
     }
-    if(String(u).indexOf('/api/control')>=0){
+    if(url.indexOf('/api/control')>=0){
       if(body.cmd==='ui'){ ui=body.v|0; seq++;
         try{localStorage.setItem('demo.ui',String(ui));}catch(e){}
-        return {ok:true,status:200,json:async()=>({ok:true})}; }
+        return J({ok:true}); }
+      if(body.cmd==='copy'){
+        const s=chs[body.src];
+        if(s&&Array.isArray(body.dst))for(const d of body.dst){
+          const c=chs[d];if(!c)continue;
+          if(body.mask&1){c.ct=s.ct.slice();c.cd=s.cd.slice();c.fs=s.fs;c.manual=s.manual;}
+          if(body.mask&2)c.src=s.src;
+          if(body.mask&4)c.al=s.al;
+          if(body.mask&8)c.kick=s.kick;
+        }
+        setTimeout(()=>{seq++;},200);
+        return J({ok:true,msg:'copied'});
+      }
+      if(body.cmd==='name'){devName=body.name||devName;return J({ok:true});}
+      if(body.cmd==='led'){led=body.v?1:0;return J({ok:true});}
+      if(body.cmd==='ip'){
+        ipnet3=body.v|0;
+        if(ipnet3===0)ipnet3=100;
+        return J({ok:true,msg:'ip set, rebooting'});
+      }
+      if(body.cmd==='reboot'||body.cmd==='msc'){downUntil=Date.now()+3500;return J({ok:true});}
+      if(body.cmd==='reset'){
+        devName='TOUFU FAN 10CH';ui=0;ipnet3=100;downUntil=Date.now()+3500;
+        try{localStorage.setItem('demo.ui','0');}catch(e){}
+        return J({ok:true});
+      }
+      if(body.cmd==='preset_save'){
+        const v=body.v|0;
+        if(v>=5){upName[v]=String(body.name||'').slice(0,31);
+          pSaved[v]={ctrl:chs[0].ctrl,manual:chs[0].manual,fs:chs[0].fs,kick:chs[0].kick,t:chs[0].ct.slice(),d:chs[0].cd.slice()};}
+        return J({ok:true});
+      }
+      if(body.cmd==='preset_del'){const v=body.v|0;if(v>=5){upName[v]='';delete pSaved[v];}return J({ok:true});}
       if(body.cmd==='preset_load'&&typeof body.v==='number'){
-        /* 全部通道一起换：曲线 / 控制方式 / 兜底 / 起转，和固件内置档位一致 */
-        const v=(body.v>=0&&body.v<5)?body.v:0;
+        const idx=body.v|0;
+        if(idx>=5&&!upName[idx])return J({ok:false});
+        const cfg=idx<5?{ctrl:(idx===4)?1:0,manual:idx===4?100:50,fs:45,kick:35,t:BI_T,d:BI_D[idx]}:pSaved[idx];
         for(const c of chs){
-          c.ctrl=(v===4)?1:0; c.manual=(v===4)?100:50;
-          c.fs=45; c.kick=35; c.own=(v===4)?1:3;
-          c.ct=BI_T.slice(); c.cd=BI_D[v].slice();
+          c.ctrl=cfg.ctrl; c.manual=cfg.manual; c.fs=cfg.fs; c.kick=cfg.kick;
+          c.own=c.ctrl===1?1:3; c.ct=cfg.t.slice(); c.cd=cfg.d.slice();
         }
         seq++;
-        return {ok:true,status:200,json:async()=>({ok:true,changed:false})};
+        return J({ok:true,changed:false});
       }
     }
-    /* 其余 control / reboot / name / led / msc / ip / preset_* 一律简单应答 */
-    return {ok:true,status:200,json:async()=>({ok:true,changed:false})};
+    return J({ok:true,changed:false});
   };
 })();
 '''

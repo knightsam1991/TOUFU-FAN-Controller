@@ -58,11 +58,12 @@ typedef struct {
     char     reply[REPLY_BUF_SIZE];  /* /api/control 的回复体 */
     uint16_t req_len;
     const char *resp;                /* 响应体（指向上面某块常驻缓冲） */
-    uint16_t resp_len;
-    uint16_t queued;                 /* 已排入 tcp 队列的 body 字节数 */
+    uint32_t resp_len;
+    uint32_t queued;                 /* 已排入 tcp 队列的 body 字节数 */
     uint16_t hdr_len;
     uint8_t  hdr_sent;
     uint8_t  want_close;             /* 对端发了 FIN / 出错，由 poll 执行关闭 */
+    uint8_t  close_after;            /* 响应体发完后由本端关闭（Connection: close） */
     uint8_t  served;                 /* 这条连接是否成功处理过至少一个请求 */
     uint32_t acc_ms;                 /* accept 时刻（判"连上但从不发请求"用） */
     uint32_t last_active_ms;         /* 最后一次收到数据 */
@@ -126,6 +127,7 @@ static void conn_reset(http_conn_t *c)
     c->hdr_len           = 0;
     c->hdr_sent          = 0;
     c->want_close        = 0;
+    c->close_after       = 0;
     c->served            = 0;
     c->acc_ms            = 0;
     c->last_active_ms    = 0;
@@ -184,7 +186,7 @@ static int tx_space(http_conn_t *c)
     return space;
 }
 
-static bool http_step(http_conn_t *c)
+static bool http_step(http_conn_t *c, uint32_t now)
 {
     if (!c->pcb) return false;
 
@@ -199,7 +201,7 @@ static bool http_step(http_conn_t *c)
         err_t e = tcp_write(c->pcb, c->head, c->hdr_len, TCP_WRITE_FLAG_COPY);
         if (e != ERR_OK) return false;
         c->hdr_sent = 1;
-        c->last_progress_ms = to_ms_since_boot(get_absolute_time());
+        c->last_progress_ms = now;
         wrote = true;
     }
 
@@ -207,22 +209,22 @@ static bool http_step(http_conn_t *c)
         int space = tx_space(c);
         if (space <= 0) break;
 
-        uint16_t chunk = (uint16_t)(c->resp_len - c->queued);
+        uint32_t chunk = c->resp_len - c->queued;
         if (chunk > WEB_WRITE_CHUNK) chunk = WEB_WRITE_CHUNK;
-        if (chunk > (uint16_t)space) chunk = (uint16_t)space;
+        if (chunk > (uint32_t)space) chunk = (uint32_t)space;
 
-        err_t e = tcp_write(c->pcb, c->resp + c->queued, chunk,
+        err_t e = tcp_write(c->pcb, c->resp + c->queued, (uint16_t)chunk,
                             TCP_WRITE_FLAG_COPY);
         if (e != ERR_OK) break;
         c->queued += chunk;
-        c->last_progress_ms = to_ms_since_boot(get_absolute_time());
+        c->last_progress_ms = now;
         wrote = true;
     }
 
     return wrote;
 }
 
-static err_t http_send_ex(http_conn_t *c, const void *body, uint16_t len, int code,
+static err_t http_send_ex(http_conn_t *c, const void *body, uint32_t len, int code,
                           const char *content_type, bool gz)
 {
     if (!c->pcb || !body) return ERR_ARG;
@@ -230,14 +232,14 @@ static err_t http_send_ex(http_conn_t *c, const void *body, uint16_t len, int co
     int hlen = snprintf(c->head, sizeof(c->head),
         "HTTP/1.1 %s\r\n"
         "Content-Type: %s; charset=utf-8\r\n"
-        "Content-Length: %u\r\n"
+        "Content-Length: %lu\r\n"
         "%s"
         "Cache-Control: no-store\r\n"
         "Connection: keep-alive\r\n"
         "Keep-Alive: timeout=60\r\n"
         "\r\n",
         http_status_line(code), content_type ? content_type : "text/html",
-        (unsigned)len,
+        (unsigned long)len,
         gz ? "Content-Encoding: gzip\r\n" : "");
     if (hlen <= 0 || hlen >= (int)sizeof(c->head)) return ERR_MEM;
 
@@ -246,12 +248,13 @@ static err_t http_send_ex(http_conn_t *c, const void *body, uint16_t len, int co
     c->resp     = (const char *)body;
     c->resp_len = len;
     c->queued   = 0;
+    c->close_after      = 0;
     c->last_progress_ms = to_ms_since_boot(get_absolute_time());
 
     return ERR_OK;
 }
 
-static err_t http_send(http_conn_t *c, const char *body, uint16_t len, int code,
+static err_t http_send(http_conn_t *c, const char *body, uint32_t len, int code,
                        const char *content_type)
 {
     return http_send_ex(c, body, len, code, content_type, false);
@@ -262,7 +265,6 @@ static err_t http_send_download(http_conn_t *c, const uint8_t *body, uint32_t le
                                 const char *content_type, const char *filename)
 {
     if (!c->pcb || !body) return ERR_ARG;
-    if (len > 0xFFFFu) return ERR_MEM;            /* resp_len 是 uint16_t */
 
     int hlen = snprintf(c->head, sizeof(c->head),
         "HTTP/1.1 200 OK\r\n"
@@ -278,8 +280,9 @@ static err_t http_send_download(http_conn_t *c, const uint8_t *body, uint32_t le
     c->hdr_len  = (uint16_t)hlen;
     c->hdr_sent = 0;
     c->resp     = (const char *)body;
-    c->resp_len = (uint16_t)len;
+    c->resp_len = len;
     c->queued   = 0;
+    c->close_after      = 1;          /* 头里写了 Connection: close，发完真的关 */
     c->last_progress_ms = to_ms_since_boot(get_absolute_time());
 
     return ERR_OK;
@@ -687,7 +690,7 @@ static void handle_request(http_conn_t *c)
                 http_send_ex(c, WEB_PAGE_GZ, (uint16_t)WEB_PAGE_GZ_LEN, 200,
                              "text/html", true);
             } else {
-                http_send(c, WEB_PAGE, (uint16_t)(sizeof(WEB_PAGE) - 1), 200, "text/html");
+                http_send(c, WEB_PAGE, (uint32_t)(sizeof(WEB_PAGE) - 1), 200, "text/html");
             }
         } else {
             http_send(c, "not found", 9, 404, "text/plain");
@@ -1036,7 +1039,7 @@ static void ensure_free_slot(uint32_t now)
         if (!c->served) { if (!quiet) quiet = c; continue; }
 
         uint32_t idle = (uint32_t)(now - c->last_active_ms);
-        if (idle >= 1000u && idle > idle_ms) {
+        if ((int32_t)idle >= 1000 && (int32_t)idle > (int32_t)idle_ms) {
             idle_v  = c;
             idle_ms = idle;
         }
@@ -1054,7 +1057,7 @@ void webui_poll(void)
     uint32_t now = to_ms_since_boot(get_absolute_time());
 
     if (s_reboot_armed && (int32_t)(now - s_reboot_at) >= 0) {
-        if (fan_profile_flash_busy() && (uint32_t)(now - s_reboot_at) < 3000u) {
+        if (fan_profile_flash_busy() && (int32_t)(now - s_reboot_at) < 3000) {
             /* 等下一轮 */
         } else {
             if (s_bootsel) {
@@ -1078,20 +1081,20 @@ void webui_poll(void)
         }
 
         if (!c->resp && c->req_len > 0 &&
-            (uint32_t)(now - c->last_active_ms) > WEB_REQ_STALL_MS) {
+            (int32_t)(now - c->last_active_ms) > (int32_t)WEB_REQ_STALL_MS) {
             static const char tmo[] = "request timeout";
             http_send(c, tmo, (uint16_t)(sizeof(tmo) - 1), 400, "text/plain");
             c->want_close = 1;
         }
 
         if (!c->served && !c->resp && c->req_len == 0 &&
-            (uint32_t)(now - c->acc_ms) > WEB_ACCEPT_QUIET_MS) {
+            (int32_t)(now - c->acc_ms) > (int32_t)WEB_ACCEPT_QUIET_MS) {
             conn_kill(c);
             continue;
         }
 
         if (c->resp && (!c->hdr_sent || c->queued < c->resp_len)) {
-            http_step(c);
+            http_step(c, now);
             if (!c->pcb) continue;
             tcp_output(c->pcb);
         } else if (c->resp && tcp_sndqueuelen(c->pcb) > 0) {
@@ -1101,9 +1104,9 @@ void webui_poll(void)
         bool done = c->resp && c->hdr_sent && c->queued >= c->resp_len &&
                     tcp_sndqueuelen(c->pcb) == 0;
 
-        if (!done && c->resp && c->hdr_sent && c->queued >= c->resp_len &&
-            c->last_progress_ms &&
-            (uint32_t)(now - c->last_progress_ms) > WEB_ACK_GRACE_MS) {
+        if (!done && !c->close_after && c->resp && c->hdr_sent &&
+            c->queued >= c->resp_len && c->last_progress_ms &&
+            (int32_t)(now - c->last_progress_ms) > (int32_t)WEB_ACK_GRACE_MS) {
             done = true;
         }
 
@@ -1113,22 +1116,26 @@ void webui_poll(void)
                 continue;
             }
             if (c->last_progress_ms &&
-                (uint32_t)(now - c->last_progress_ms) > WEB_WINDOW_STALL_MS) {
+                (int32_t)(now - c->last_progress_ms) > (int32_t)WEB_WINDOW_STALL_MS) {
                 conn_kill(c);   /* 对端真不读，放弃 */
             }
             continue;
         }
 
         if (done) {
+            if (c->close_after) {
+                conn_finish(c);
+                continue;
+            }
             conn_recycle(c);
             serve_pending(c);
             continue;
         }
 
         if (c->resp && !(c->hdr_sent && c->queued >= c->resp_len)) {
-            uint32_t idle = c->last_progress_ms
-                          ? (uint32_t)(now - c->last_progress_ms) : 0u;
-            if (idle > WEB_WRITE_STUCK_MS) {
+            int32_t idle = c->last_progress_ms
+                         ? (int32_t)(now - c->last_progress_ms) : 0;
+            if (idle > (int32_t)WEB_WRITE_STUCK_MS) {
                 int space = tx_space(c);
                 bool could_write = c->hdr_sent ? (space >= 1)
                                                : (space >= (int)c->hdr_len);
@@ -1136,7 +1143,7 @@ void webui_poll(void)
                     conn_kill(c);       /* (a) 有空间却写不进 */
                     continue;
                 }
-                if (idle > WEB_WINDOW_STALL_MS) {
+                if (idle > (int32_t)WEB_WINDOW_STALL_MS) {
                     conn_kill(c);       /* (b) 窗口一直不开 */
                     continue;
                 }
@@ -1145,7 +1152,7 @@ void webui_poll(void)
 
         /* ---- 6. 空闲超时：keep-alive 连接长期没人用 / 浏览器异常断开 ---- */
         if (c->last_active_ms &&
-            (uint32_t)(now - c->last_active_ms) > WEB_CONN_IDLE_MS) {
+            (int32_t)(now - c->last_active_ms) > (int32_t)WEB_CONN_IDLE_MS) {
             conn_kill(c);
         }
     }
