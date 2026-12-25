@@ -20,6 +20,7 @@
 typedef struct {
     bool     presence;    /* 最近一次复位有器件应答 */
     bool     crc_ok;      /* 最近一次读到的 9 字节 CRC 正确 */
+    bool     crc_nonstandard; /* CRC 不符但两次读数一致被采纳（兼容片如 GX1832D） */
     uint32_t rise_us;     /* 上拉上升时间（开机自检测量，0xFFFFFFFF=拉不起来） */
     uint8_t  bytes[9];    /* 最近一次读到的暂存器原始字节 */
     uint8_t  reason;      /* 最近一轮的失败原因，见上面 TEMP_* */

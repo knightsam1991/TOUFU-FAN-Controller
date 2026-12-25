@@ -759,7 +759,10 @@ pre.diag{background:var(--panel2);border:1px solid var(--line);border-radius:6px
 
     <div class="setrow">
       <div><b data-i18n="diag.title">温度探头诊断</b><div class="sd">BRT / RMT · DS18B20</div></div>
-      <button class="btn ghost sm" id="btnTdiag" type="button" data-i18n="btn.view">查看</button>
+      <div class="rbtnrow">
+        <button class="btn ghost sm" id="btnDiagRef" type="button" data-i18n="diag.refresh" hidden>刷新</button>
+        <button class="btn ghost sm" id="btnTdiag" type="button" data-i18n="btn.view">查看</button>
+      </div>
     </div>
     <pre class="diag" id="diagText" hidden></pre>
 
@@ -975,11 +978,34 @@ pre.diag{background:var(--panel2);border:1px solid var(--line);border-radius:6px
   window.fetch=async function(u,o){
     const url=String(u);
     if(url.indexOf('/download')>=0)return T('demo fan data\n');
-    if(url.indexOf('/api/tdiag')>=0)return T(
-      'DS18B20 temperature probe diagnostics (DEMO)\n'+
-      'Bus scan: 2 probe(s) found\n'+
-      '  [0] 28-FF-64-1D-2B-3C-11  onboard   35.20 C  OK\n'+
-      '  [1] 28-FF-64-1D-9A-8E-20  remote    36.10 C  OK\n');
+    if(url.indexOf('/api/tdiag')>=0){
+      if(url.indexOf('lang=en')>=0)return T(
+        'Channel 0 (BRT onboard)\r\n'+
+        '  Online: Yes\r\n'+
+        '  Temperature: 35.1 °C\r\n'+
+        '  Device present: Yes    CRC: Non-standard\r\n'+
+        '  Raw 9 bytes: 33 02 4B 46 7F FF 0C 10 DE\r\n'+
+        '  Status: OK\r\n\r\n'+
+        'Channel 1 (RMT external)\r\n'+
+        '  Online: Yes\r\n'+
+        '  Temperature: 36.0 °C\r\n'+
+        '  Device present: Yes    CRC: OK\r\n'+
+        '  Raw 9 bytes: 41 02 4B 46 7F FF 0C 10 B8\r\n'+
+        '  Status: OK\r\n\r\n');
+      return T(
+        '通道 0（BRT 板载）\r\n'+
+        '  在线：是\r\n'+
+        '  温度：35.1 ℃\r\n'+
+        '  器件应答：有    CRC：非标准\r\n'+
+        '  原始 9 字节：33 02 4B 46 7F FF 0C 10 DE\r\n'+
+        '  状态：正常\r\n\r\n'+
+        '通道 1（RMT 外接）\r\n'+
+        '  在线：是\r\n'+
+        '  温度：36.0 ℃\r\n'+
+        '  器件应答：有    CRC：正确\r\n'+
+        '  原始 9 字节：41 02 4B 46 7F FF 0C 10 B8\r\n'+
+        '  状态：正常\r\n\r\n');
+    }
     if(url.indexOf('/api/config')>=0){
       if(o&&o.method==='POST'){
         if(typeof o.body!=='string'||o.body.indexOf('TFC1:')!==0)return J({ok:false,changed:0,p:0});
@@ -1342,6 +1368,8 @@ function setLang(v){
   const seg=$('segLang');
   if(seg)seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
   refreshTexts();
+  const dg=$('diagText');
+  if(dg&&!dg.hidden)loadDiag();
 }
 
 const PAL_LIST=['intel','rog','yuki','msi','aorus','nvidia','amd','tuf','razer','nzxt','logi','noctua'];
@@ -1358,6 +1386,7 @@ function uiApply(v){
   if(p!==PAL)setPalette(p);
 }
 function closeSettings(save){
+  setDiagOpen(false);
   if(save!==false)flushUi();
   $('maskSettings').classList.remove('show');
 }
@@ -2348,18 +2377,22 @@ $('segMsc').addEventListener('click',async e=>{
 
 $('btnDl').onclick=()=>{ location.href='/download'; };
 
-$('btnTdiag').onclick=()=>{
-  $('diagText').hidden=false;
-  $('btnTdiag').dataset.i18n='diag.refresh';$('btnTdiag').textContent=t('diag.refresh');
-  loadDiag();
-};
+function setDiagOpen(open){
+  $('diagText').hidden=!open;$('btnDiagRef').hidden=!open;
+  $('btnTdiag').dataset.i18n=open?'set.preset.less':'btn.view';
+  $('btnTdiag').textContent=t($('btnTdiag').dataset.i18n);
+}
+$('btnTdiag').onclick=()=>{const open=$('diagText').hidden;setDiagOpen(open);if(open)loadDiag();};
+$('btnDiagRef').onclick=loadDiag;
 let diagBusy=false;
 async function loadDiag(){
   if(diagBusy)return;diagBusy=true;
-  $('btnTdiag').disabled=true;$('diagText').textContent=t('diag.loading');
-  try{const s=await apiText('/api/tdiag');$('diagText').textContent=(s||'').trim()||'—';}
-  catch(e){$('diagText').textContent=t('diag.fail',{e:(e instanceof TypeError)?t('conn.off'):e.message});}
-  finally{diagBusy=false;$('btnTdiag').disabled=false;}
+  $('btnDiagRef').disabled=true;$('btnTdiag').disabled=true;$('diagText').textContent=t('diag.loading');
+  try{
+    const s=(await apiText('/api/tdiag?lang='+LANG)||'').trim()||'—';
+    $('diagText').textContent=s;
+  }catch(e){$('diagText').textContent=t('diag.fail',{e:(e instanceof TypeError)?t('conn.off'):e.message});}
+  finally{diagBusy=false;$('btnDiagRef').disabled=false;$('btnTdiag').disabled=false;}
 }
 
 $('btnSetIp').onclick=async()=>{

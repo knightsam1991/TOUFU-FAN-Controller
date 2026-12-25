@@ -90,11 +90,34 @@ MOCK = r'''
   window.fetch=async function(u,o){
     const url=String(u);
     if(url.indexOf('/download')>=0)return T('demo fan data\n');
-    if(url.indexOf('/api/tdiag')>=0)return T(
-      'DS18B20 temperature probe diagnostics (DEMO)\n'+
-      'Bus scan: 2 probe(s) found\n'+
-      '  [0] 28-FF-64-1D-2B-3C-11  onboard   35.20 C  OK\n'+
-      '  [1] 28-FF-64-1D-9A-8E-20  remote    36.10 C  OK\n');
+    if(url.indexOf('/api/tdiag')>=0){
+      if(url.indexOf('lang=en')>=0)return T(
+        'Channel 0 (BRT onboard)\r\n'+
+        '  Online: Yes\r\n'+
+        '  Temperature: 35.1 °C\r\n'+
+        '  Device present: Yes    CRC: Non-standard\r\n'+
+        '  Raw 9 bytes: 33 02 4B 46 7F FF 0C 10 DE\r\n'+
+        '  Status: OK\r\n\r\n'+
+        'Channel 1 (RMT external)\r\n'+
+        '  Online: Yes\r\n'+
+        '  Temperature: 36.0 °C\r\n'+
+        '  Device present: Yes    CRC: OK\r\n'+
+        '  Raw 9 bytes: 41 02 4B 46 7F FF 0C 10 B8\r\n'+
+        '  Status: OK\r\n\r\n');
+      return T(
+        '通道 0（BRT 板载）\r\n'+
+        '  在线：是\r\n'+
+        '  温度：35.1 ℃\r\n'+
+        '  器件应答：有    CRC：非标准\r\n'+
+        '  原始 9 字节：33 02 4B 46 7F FF 0C 10 DE\r\n'+
+        '  状态：正常\r\n\r\n'+
+        '通道 1（RMT 外接）\r\n'+
+        '  在线：是\r\n'+
+        '  温度：36.0 ℃\r\n'+
+        '  器件应答：有    CRC：正确\r\n'+
+        '  原始 9 字节：41 02 4B 46 7F FF 0C 10 B8\r\n'+
+        '  状态：正常\r\n\r\n');
+    }
     if(url.indexOf('/api/config')>=0){
       if(o&&o.method==='POST'){
         if(typeof o.body!=='string'||o.body.indexOf('TFC1:')!==0)return J({ok:false,changed:0,p:0});

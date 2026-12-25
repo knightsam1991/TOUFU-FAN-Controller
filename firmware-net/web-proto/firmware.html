@@ -759,7 +759,10 @@ pre.diag{background:var(--panel2);border:1px solid var(--line);border-radius:6px
 
     <div class="setrow">
       <div><b data-i18n="diag.title">温度探头诊断</b><div class="sd">BRT / RMT · DS18B20</div></div>
-      <button class="btn ghost sm" id="btnTdiag" type="button" data-i18n="btn.view">查看</button>
+      <div class="rbtnrow">
+        <button class="btn ghost sm" id="btnDiagRef" type="button" data-i18n="diag.refresh" hidden>刷新</button>
+        <button class="btn ghost sm" id="btnTdiag" type="button" data-i18n="btn.view">查看</button>
+      </div>
     </div>
     <pre class="diag" id="diagText" hidden></pre>
 
@@ -1173,6 +1176,8 @@ function setLang(v){
   const seg=$('segLang');
   if(seg)seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
   refreshTexts();
+  const dg=$('diagText');
+  if(dg&&!dg.hidden)loadDiag();
 }
 
 const PAL_LIST=['intel','rog','yuki','msi','aorus','nvidia','amd','tuf','razer','nzxt','logi','noctua'];
@@ -1189,6 +1194,7 @@ function uiApply(v){
   if(p!==PAL)setPalette(p);
 }
 function closeSettings(save){
+  setDiagOpen(false);
   if(save!==false)flushUi();
   $('maskSettings').classList.remove('show');
 }
@@ -2179,18 +2185,22 @@ $('segMsc').addEventListener('click',async e=>{
 
 $('btnDl').onclick=()=>{ location.href='/download'; };
 
-$('btnTdiag').onclick=()=>{
-  $('diagText').hidden=false;
-  $('btnTdiag').dataset.i18n='diag.refresh';$('btnTdiag').textContent=t('diag.refresh');
-  loadDiag();
-};
+function setDiagOpen(open){
+  $('diagText').hidden=!open;$('btnDiagRef').hidden=!open;
+  $('btnTdiag').dataset.i18n=open?'set.preset.less':'btn.view';
+  $('btnTdiag').textContent=t($('btnTdiag').dataset.i18n);
+}
+$('btnTdiag').onclick=()=>{const open=$('diagText').hidden;setDiagOpen(open);if(open)loadDiag();};
+$('btnDiagRef').onclick=loadDiag;
 let diagBusy=false;
 async function loadDiag(){
   if(diagBusy)return;diagBusy=true;
-  $('btnTdiag').disabled=true;$('diagText').textContent=t('diag.loading');
-  try{const s=await apiText('/api/tdiag');$('diagText').textContent=(s||'').trim()||'—';}
-  catch(e){$('diagText').textContent=t('diag.fail',{e:(e instanceof TypeError)?t('conn.off'):e.message});}
-  finally{diagBusy=false;$('btnTdiag').disabled=false;}
+  $('btnDiagRef').disabled=true;$('btnTdiag').disabled=true;$('diagText').textContent=t('diag.loading');
+  try{
+    const s=(await apiText('/api/tdiag?lang='+LANG)||'').trim()||'—';
+    $('diagText').textContent=s;
+  }catch(e){$('diagText').textContent=t('diag.fail',{e:(e instanceof TypeError)?t('conn.off'):e.message});}
+  finally{diagBusy=false;$('btnDiagRef').disabled=false;$('btnTdiag').disabled=false;}
 }
 
 $('btnSetIp').onclick=async()=>{

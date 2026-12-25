@@ -41,7 +41,7 @@
 #define PBUF_POOL_BUFSIZE               LWIP_MEM_ALIGN_SIZE(1536)
 
 #define TCP_MSS                         1460
-#define TCP_SND_BUF                     (24 * TCP_MSS)  /* 35040 B：页面 gzip 约 30 KB + 响应头 */
+#define TCP_SND_BUF                     (26 * TCP_MSS)  /* 37960 B：页面 gzip 约 34 KB + 响应头，留约 2.8 KB 余量 */
 #define TCP_WND                         (16 * TCP_MSS)  /* 接收窗口同步放宽 */
 #define TCP_MAXRTX                      6
 #define TCP_SYNMAXRTX                   4
@@ -51,7 +51,7 @@
 #define MEMP_NUM_TCP_PCB                24       /* 10 个连接槽 + 收尾中的 pcb 余量 */
 #define MEMP_NUM_TCP_PCB_LISTEN         1
 #define MEMP_NUM_TCP_SEG                384
-#define TCP_SND_QUEUELEN                48
+#define TCP_SND_QUEUELEN                56       /* 需 ≥ 2 * TCP_SND_BUF / TCP_MSS = 52，留余量 */
 #define MEMP_NUM_UDP_PCB                4        /* DHCP(67) + DNS(53) + mDNS(5353) + 余量 1 */
 #define MEMP_NUM_PBUF                   16
 #define MEMP_NUM_NETBUF                 0

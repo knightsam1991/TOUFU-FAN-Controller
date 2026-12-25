@@ -308,20 +308,22 @@ static int16_t sensor_temp_x10(uint8_t idx)
 
 /* ---- 温度通道诊断（GET /api/tdiag）：探头是没接、CRC 错，还是读到了默认值 ---- */
 
-static const char *temp_reason_text(uint8_t r)
+static const char *temp_reason_text(uint8_t r, bool en)
 {
     switch (r) {
-    case TEMP_OK:        return "正常";
-    case TEMP_NO_DEVICE: return "无器件应答（没接 / 接触不良）";
-    case TEMP_BUS_LOW:   return "总线被拉死在低（短路）";
-    case TEMP_CRC:       return "CRC 校验失败（读数可能不可靠）";
-    case TEMP_RANGE:     return "数值超出 -60~150℃";
-    case TEMP_NODATA:    return "读回全 00 / 全 FF（总线悬空）";
-    default:             return "未知";
+    case TEMP_OK:        return en ? "OK" : "正常";
+    case TEMP_NO_DEVICE: return en ? "No device response (not connected / poor contact)"
+                                   : "无器件应答（没接 / 接触不良）";
+    case TEMP_BUS_LOW:   return en ? "Bus stuck low (short circuit)" : "总线被拉死在低（短路）";
+    case TEMP_CRC:       return en ? "CRC check failed (reading may be unreliable)"
+                                   : "CRC 校验失败（读数可能不可靠）";
+    case TEMP_RANGE:     return en ? "Out of range (-60 to 150 °C)" : "数值超出 -60~150℃";
+    case TEMP_NODATA:    return en ? "Read all 00 / FF (bus floating)" : "读回全 00 / 全 FF（总线悬空）";
+    default:             return en ? "Unknown" : "未知";
     }
 }
 
-static const char *build_tdiag_text(char *buf, size_t cap)
+static const char *build_tdiag_text(char *buf, size_t cap, bool en)
 {
     int n = 0;
     for (uint8_t i = 0; i < NUM_TEMP_SENSORS; i++) {
@@ -340,28 +342,47 @@ static const char *build_tdiag_text(char *buf, size_t cap)
             snprintf(tv, sizeof(tv), "—");
         }
 
-        int w = snprintf(buf + n, cap - (size_t)n,
-            "通道 %u（%s）\r\n"
-            "  在线：%s\r\n"
-            "  温度：%s ℃%s\r\n"
-            "  器件应答：%s    CRC：%s\r\n"
-            "  原始 9 字节：%02X %02X %02X %02X %02X %02X %02X %02X %02X\r\n"
-            "  状态：%s\r\n\r\n",
-            i, (i == 0) ? "BRT 板载" : "RMT 外接",
-            online ? "是" : "否",
-            tv,
-            (online && raw == 1360) ? "（85.0 是 DS18B20 上电默认值，说明转换没执行）" : "",
-            g.presence ? "有" : "无",
-            g.crc_ok ? "正确" : "错误",
-            g.bytes[0], g.bytes[1], g.bytes[2], g.bytes[3], g.bytes[4],
-            g.bytes[5], g.bytes[6], g.bytes[7], g.bytes[8],
-            temp_reason_text(g.reason));
+        const char *crc = g.crc_ok ? (en ? "OK" : "正确")
+                        : g.crc_nonstandard ? (en ? "Non-standard" : "非标准")
+                        : (en ? "Error" : "错误");
+
+        int w;
+        if (en) {
+            w = snprintf(buf + n, cap - (size_t)n,
+                "Channel %u (%s)\r\n"
+                "  Online: %s\r\n"
+                "  Temperature: %s °C\r\n"
+                "  Device present: %s    CRC: %s\r\n"
+                "  Raw 9 bytes: %02X %02X %02X %02X %02X %02X %02X %02X %02X\r\n"
+                "  Status: %s\r\n\r\n",
+                i, (i == 0) ? "BRT onboard" : "RMT external",
+                online ? "Yes" : "No",
+                tv,
+                g.presence ? "Yes" : "No",
+                crc,
+                g.bytes[0], g.bytes[1], g.bytes[2], g.bytes[3], g.bytes[4],
+                g.bytes[5], g.bytes[6], g.bytes[7], g.bytes[8],
+                temp_reason_text(g.reason, true));
+        } else {
+            w = snprintf(buf + n, cap - (size_t)n,
+                "通道 %u（%s）\r\n"
+                "  在线：%s\r\n"
+                "  温度：%s ℃\r\n"
+                "  器件应答：%s    CRC：%s\r\n"
+                "  原始 9 字节：%02X %02X %02X %02X %02X %02X %02X %02X %02X\r\n"
+                "  状态：%s\r\n\r\n",
+                i, (i == 0) ? "BRT 板载" : "RMT 外接",
+                online ? "是" : "否",
+                tv,
+                g.presence ? "有" : "无",
+                crc,
+                g.bytes[0], g.bytes[1], g.bytes[2], g.bytes[3], g.bytes[4],
+                g.bytes[5], g.bytes[6], g.bytes[7], g.bytes[8],
+                temp_reason_text(g.reason, false));
+        }
         if (w < 0 || (size_t)(n + w) >= cap) break;
         n += w;
     }
-    snprintf(buf + n, cap - (size_t)n,
-        "温度 = (字节2 << 8 | 字节1) / 16。85.0 ℃ 是 DS18B20 的上电默认值，"
-        "出现它通常说明 CONVERT 没被器件执行（供电或时序问题）。\r\n");
     return buf;
 }
 
@@ -442,6 +463,16 @@ static int q_int(const char *req, const char *key, int def)
     p = strstr(p, key);
     if (!p || (line_end && p > line_end)) return def;
     return (int)strtol(p + strlen(key), NULL, 10);
+}
+
+/* 查询串里是否出现某个 "key=value" 片段（只在请求行内查找） */
+static bool q_has(const char *req, const char *key)
+{
+    const char *line_end = strstr(req, "\r\n");
+    const char *p = strchr(req, '?');
+    if (!p || (line_end && p > line_end)) return false;
+    p = strstr(p, key);
+    return p != NULL && (!line_end || p < line_end);
 }
 
 /* 返回 true = 找到该键；false = 未传（此时 out[] 全填 def） */
@@ -631,7 +662,8 @@ static void handle_request(http_conn_t *c)
             const char *j = build_status_json(c->json, sizeof(c->json));
             http_send(c, j, (uint16_t)strlen(j), 200, "application/json");
         } else if (req_path_is(c->req, "/api/tdiag")) {
-            const char *t = build_tdiag_text(c->json, sizeof(c->json));
+            const char *t = build_tdiag_text(c->json, sizeof(c->json),
+                                             q_has(c->req, "lang=en"));
             http_send(c, t, (uint16_t)strlen(t), 200, "text/plain");
         } else if (req_path_is(c->req, "/api/config")) {
             const char *txt = fan_profile_export_text(q_int(c->req, "p=", 0) != 0);

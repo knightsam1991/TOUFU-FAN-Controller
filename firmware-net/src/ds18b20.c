@@ -142,7 +142,7 @@ static void read_retry(temp_dev_t *d, uint8_t reason)
 static void eval_scratchpad(temp_dev_t *d)
 {
     memcpy(d->diag.bytes, d->sp, 9);
-    d->diag.crc_ok = (crc8(d->sp, 9) == d->sp[8]);
+    d->diag.crc_ok = (crc8(d->sp, 8) == d->sp[8]);   /* CRC 是前 8 字节的校验值，不含第 9 字节本身 */
 
     if (all_bytes_equal(d->sp, 9)) {            /* 全 00 / 全 FF：总线悬空或短路 */
         read_retry(d, TEMP_NODATA);
@@ -156,12 +156,14 @@ static void eval_scratchpad(temp_dev_t *d)
     }
 
     if (d->diag.crc_ok) {
+        d->diag.crc_nonstandard = false;
         read_ok(d, raw);
         return;
     }
 
-    /* CRC 不符但两次读数完全一致：认为数据是真的，只是 CRC 字段定义不同 */
+    /* CRC 不符但两次读数完全一致：认为数据是真的，只是 CRC 字段定义不同（兼容片） */
     if (d->have_cand && d->cand == raw) {
+        d->diag.crc_nonstandard = true;
         read_ok(d, raw);
         return;
     }
