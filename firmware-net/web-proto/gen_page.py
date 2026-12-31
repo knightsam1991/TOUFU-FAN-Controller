@@ -15,12 +15,19 @@
   · CSS：去注释、压缩空白与 {} ; 周围空格、长 hex 颜色缩写；
   · JS：去注释，仅在防 token 粘连处留空格、保留 ASI 所需换行；
   · HTML：去掉会在加载时立即被 I18N 覆盖的重复初始文本与属性、折叠标签间空白。
-脚本检查 gzip 体积上限并打印余量；超限时默认仍生成并提示所需的 TCP_SND_BUF（设 STRICT_GZ_LIMIT = True 可改为报错退出）。
+脚本检查 gzip 体积并打印余量；超限时默认仍生成并提示所需 TCP_SND_BUF（STRICT_GZ_LIMIT=True 可改为报错退出）。
+gzip 编码优先用可选包 Zopfli（python -m pip install zopfli），未安装自动回退标准库 gzip。
 """
 import gzip
 import io
 import os
 import re
+
+try:
+    # 可选：Zopfli 生成 100% 标准 gzip，比 zlib level 9 再小约 5%；未安装则自动用标准库
+    from zopfli.gzip import compress as _zopfli_gz
+except ImportError:
+    _zopfli_gz = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'firmware.html')
@@ -80,6 +87,8 @@ def esc(s):
 
 def gz_compress(raw):
     # mtime=0 让相同输入生成完全相同的字节，方便 diff / 复现
+    if _zopfli_gz is not None:
+        return _zopfli_gz(raw)
     buf = io.BytesIO()
     with gzip.GzipFile(fileobj=buf, mode='wb', compresslevel=9, mtime=0) as f:
         f.write(raw)
@@ -260,15 +269,14 @@ def main():
     gz = gz_compress(raw)
     need_buf = len(gz) + GZ_OVERHEAD
     if need_buf > TCP_SND_BUF:
-        # 向上多留一个 MSS 余量，方便建议整倍数配置
+        # 向上取到 2 个 TCP_MSS 的倍数，方便留一点后续微调余量
         mss = 1460
         n_mss = (need_buf + mss - 1) // mss + 1
         msg = ('gzip %d B + %d 开销 = %d B，超过默认 TCP_SND_BUF %d B（超 %d B）\n'
                '  固件编译会被 webui.c 静态断言拦截：请把 src/lwipopts.h 的 TCP_SND_BUF\n'
                '  从 (%d * TCP_MSS) 调大到至少 %d B（建议写成 (%d * TCP_MSS) = %d B）后重新编译固件。'
                % (len(gz), GZ_OVERHEAD, need_buf, TCP_SND_BUF, need_buf - TCP_SND_BUF,
-                  TCP_SND_BUF // 1460,
-                  need_buf, n_mss, n_mss * mss))
+                  TCP_SND_BUF // 1460, need_buf, n_mss, n_mss * mss))
         if STRICT_GZ_LIMIT:
             raise SystemExit(msg)
         print('【TCP_SND_BUF 超限提醒】\n' + msg)
@@ -287,8 +295,8 @@ def main():
     # newline='' ：不要把 C 字符串里的 \n 转成真换行
     with open(DST, 'w', encoding='utf-8', newline='') as f:
         f.write(''.join(out))
-    print('generated %s: packed html %d B -> gzip %d B (limit %d B, margin %d B), %d chunks'
-          % (DST, len(raw), len(gz), TCP_SND_BUF - GZ_OVERHEAD,
+    print('generated %s [zopfli=%s]: packed html %d B -> gzip %d B (limit %d B, margin %d B), %d chunks'
+          % (DST, 'yes' if _zopfli_gz is not None else 'no', len(raw), len(gz), TCP_SND_BUF - GZ_OVERHEAD,
              TCP_SND_BUF - GZ_OVERHEAD - len(gz), len(chunks)))
 
 

@@ -33,7 +33,7 @@ MOCK = r'''
               [100,100,100,100,100,100,100]];
   const bi=['Default','Silent','Balanced','Performance','Full speed'];
   const upName=['','','','','','夜间','','夏天','',''];
-  let seq=3, ui=0, devName='我的主机', led=1, msc=1, ipnet3=100, downUntil=0, lostBase=Date.now();
+  let seq=3, ui=0, devName='我的主机', led=1, msc=1, ipnet3=100, downUntil=0, lostBase=Date.now(), simOff=false;
   const pSaved={5:{ctrl:0,manual:50,fs:45,kick:35,t:BI_T.slice(),d:BI_D[1].slice()},
                 7:{ctrl:0,manual:50,fs:45,kick:35,t:BI_T.slice(),d:BI_D[3].slice()}};
   try{ui=parseInt(localStorage.getItem('demo.ui')||'0',10)||0;}catch(e){ui=0;}
@@ -43,7 +43,7 @@ MOCK = r'''
             manual:60,fs:45,kick:35,ct:BI_T.slice(),cd:BI_D[0].slice()};
   });
   function status(){
-    if(Date.now()<downUntil)return null;
+    if(simOff||Date.now()<downUntil)return null;
     const j={host:'toufu-0A3F',ip:'192.168.'+ipnet3+'.1',sn:'E6605823A1B2',
              model:'TOUFU FAN 10CH',name:devName,fans:10,seq:seq,
              sok:1,led:led,msc:msc,ipnet3:ipnet3,ui:ui,tb:352,tr:361,ch:[]};
@@ -87,10 +87,12 @@ MOCK = r'''
   }
   const J=x=>({ok:true,status:200,json:async()=>x,text:async()=>JSON.stringify(x)});
   const T=x=>({ok:true,status:200,text:async()=>x,json:async()=>({})});
+  window.demoSimToggle=function(btn){simOff=!simOff;btn.textContent=simOff?'恢复连接':'模拟断线';};
   window.fetch=async function(u,o){
     const url=String(u);
     if(url.indexOf('/download')>=0)return T('demo fan data\n');
     if(url.indexOf('/api/tdiag')>=0){
+      if(simOff||Date.now()<downUntil)return {ok:false,status:503,text:async()=>'offline',json:async()=>({})};
       if(url.indexOf('lang=en')>=0)return T(
         'Channel 0 (BRT onboard)\r\n'+
         '  Online: Yes\r\n'+
@@ -135,6 +137,7 @@ MOCK = r'''
     }
     if(url.indexOf('/api/presets')>=0) return J(presets());
     if(url.indexOf('/api/history')>=0){
+      if(simOff||Date.now()<downUntil)return {ok:false,status:503,json:async()=>({ok:false}),text:async()=>'offline'};
       const q=url.match(/[?&]i=(-?\d+)/);
       const idx=q?parseInt(q[1],10):0;
       return J(history(idx<0||idx>9?0:idx));
@@ -211,7 +214,7 @@ MOCK = r'''
 
 TAG = '''<div style="position:fixed;left:12px;bottom:12px;z-index:99;background:var(--panel);color:var(--ink2);
   border:1px solid var(--line);border-radius:5px;padding:6px 12px;font:11.5px/1.4 system-ui,sans-serif;
-  box-shadow:0 4px 16px rgba(0,0,0,.10)">演示数据 · 未连接真实设备</div>
+  box-shadow:0 4px 16px rgba(0,0,0,.10)">演示数据 · 未连接真实设备<button onclick="window.demoSimToggle(this)" style="margin-left:10px;padding:2px 8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:4px;cursor:pointer;font-size:11px">模拟断线</button></div>
 '''
 
 

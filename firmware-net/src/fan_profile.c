@@ -951,8 +951,10 @@ void fan_profile_tick(void)
                 g_prof[i].tach_lost  = 1;
                 s_tach_lost_start[i] = now;
             }
-            if (g_prof[i].tach_lost)
-                g_prof[i].lost_s = (uint16_t)((uint32_t)(now - s_tach_lost_start[i]) / 1000u);
+            if (g_prof[i].tach_lost) {
+                uint32_t secs = (uint32_t)(now - s_tach_lost_start[i]) / 1000u;
+                g_prof[i].lost_s = (uint16_t)(secs > 0xFFFFu ? 0xFFFFu : secs);
+            }
         } else {
             s_tach_bad_since[i]  = 0;
             g_prof[i].tach_lost  = 0;
